@@ -1,0 +1,8 @@
+{
+  "name": "Remix Sohag Pulse",
+  "description": "A bilingual Arabic and English civic intelligence platform connecting citizens across all centers and villages of Sohag Governorate with responsible government departments.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

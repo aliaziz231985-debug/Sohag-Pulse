@@ -1,0 +1,117 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        firestore.exists(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email.lower() in [
+          'alihossama2013@gmail.com',
+          'aliaziz231985@gmail.com'
+        ]
+      );
+    }
+
+    function isActiveOfficerForDept(deptId) {
+      return isVerified() &&
+        firestore.exists(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/users/$(request.auth.uid)) &&
+        firestore.get(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/users/$(request.auth.uid)).data.role == 'department_officer' &&
+        firestore.get(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/users/$(request.auth.uid)).data.status == 'active' &&
+        firestore.get(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/users/$(request.auth.uid)).data.departmentId == deptId;
+    }
+
+    function isAllowedImage() {
+      return request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'] &&
+        request.resource.size > 0 &&
+        request.resource.size <= 300 * 1024 * 1024;
+    }
+
+    function isAllowedSupportingDoc() {
+      return request.resource.contentType in [
+          'application/pdf',
+          'image/jpeg',
+          'image/png',
+          'image/webp'
+        ] &&
+        request.resource.size > 0 &&
+        request.resource.size <= 300 * 1024 * 1024;
+    }
+
+    // Private Official Verification Supporting Documents
+    match /official_attachments/{uid}/{fileName} {
+      allow read: if isVerified() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isVerified() &&
+        request.auth.uid == uid &&
+        isAllowedSupportingDoc();
+      allow delete: if isVerified() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Citizen Report Photos (multi-photo uploads, max 300 MB each)
+    match /reports/{uid}/{reportId}/{fileName} {
+      allow read: if isVerified() && (
+        request.auth.uid == uid ||
+        isAdmin() ||
+        (
+          firestore.exists(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(reportId)) &&
+          isActiveOfficerForDept(
+            firestore.get(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(reportId)).data.departmentId
+          )
+        )
+      );
+      allow create: if isVerified() &&
+        request.auth.uid == uid &&
+        isAllowedImage();
+      allow update, delete: if false;
+    }
+
+    // Department Resolution Proof Photos (immutable after upload)
+    match /resolution_proofs/{deptId}/{entityId}/{fileName} {
+      allow read: if isVerified() && (
+        isAdmin() ||
+        isActiveOfficerForDept(deptId) ||
+        (
+          firestore.exists(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(entityId)) &&
+          firestore.get(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(entityId)).data.ownerId == request.auth.uid
+        )
+      );
+      allow create: if isVerified() &&
+        (isAdmin() || isActiveOfficerForDept(deptId)) &&
+        isAllowedImage();
+      allow update, delete: if false;
+    }
+
+    // Private Report Chat Attachments (strictly owner, matching active dept officer, or admin)
+    match /chat_attachments/{reportId}/{fileName} {
+      allow read: if isVerified() &&
+        firestore.exists(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(reportId)) &&
+        (
+          firestore.get(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(reportId)).data.ownerId == request.auth.uid ||
+          isAdmin() ||
+          isActiveOfficerForDept(
+            firestore.get(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(reportId)).data.departmentId
+          )
+        );
+      allow create: if isVerified() &&
+        firestore.exists(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(reportId)) &&
+        (
+          firestore.get(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(reportId)).data.ownerId == request.auth.uid ||
+          isAdmin() ||
+          isActiveOfficerForDept(
+            firestore.get(/databases/ai-studio-remixsohagpulse-95bcaaeb-e993-4cc9-a682-7a32ec693fb0/documents/reports/$(reportId)).data.departmentId
+          )
+        ) &&
+        isAllowedSupportingDoc();
+      allow update, delete: if false;
+    }
+  }
+}

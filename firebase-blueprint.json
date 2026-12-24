@@ -1,0 +1,382 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Sohag Pulse user profile containing authoritative RBAC role and account status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["citizen", "department_officer", "super_admin"] },
+        "status": { "type": "string", "enum": ["active", "pending_approval", "suspended", "rejected"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ar"] },
+        "preferredCenterId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignedCenterId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "OfficialRequest": {
+      "title": "OfficialRequest",
+      "description": "Government Official verification request awaiting Super Admin decision.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "departmentId": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other"] },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "workPhone": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^01[0-9]{9}$" },
+        "justification": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "documentUrl": { "type": "string", "maxLength": 1000 },
+        "documentName": { "type": "string", "maxLength": 200 },
+        "documentPath": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "assignedDepartmentId": { "type": "string", "maxLength": 40 },
+        "assignedCenterId": { "type": "string", "maxLength": 40 },
+        "assignedRole": { "type": "string", "enum": ["department_officer", "super_admin"] },
+        "reviewNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewedByEmail": { "type": "string", "maxLength": 254 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "departmentId", "centerId", "jobTitle", "workPhone", "justification", "status", "createdAt", "updatedAt"]
+    },
+    "GeographicArea": {
+      "title": "GeographicArea",
+      "description": "Official Sohag Governorate district with centroid coordinates and nested villages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["district"] },
+        "nameEn": { "type": "string", "maxLength": 100 },
+        "nameAr": { "type": "string", "maxLength": 100 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "active": { "type": "boolean" },
+        "villages": { "type": "array" }
+      },
+      "required": ["id", "type", "nameEn", "nameAr", "lat", "lng", "active", "villages"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Government department directory entry configured by the Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nameAr": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "descriptionEn": { "type": "string", "maxLength": 300 },
+        "descriptionAr": { "type": "string", "maxLength": 300 },
+        "slaHours": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nameEn", "nameAr", "slaHours", "active", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Civic issue category catalog item linked to an owning department and severity weight.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nameAr": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "descriptionEn": { "type": "string", "maxLength": 300 },
+        "descriptionAr": { "type": "string", "maxLength": 300 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "severityWeight": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nameEn", "nameAr", "departmentId", "severityWeight", "active", "updatedAt"]
+    },
+    "RoutingRule": {
+      "title": "RoutingRule",
+      "description": "Maps report category + district/village area to an owning government department.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other"] },
+        "districtId": { "type": "string", "maxLength": 40 },
+        "villageId": { "type": "string", "maxLength": 60 },
+        "departmentId": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other"] },
+        "priority": { "type": "number" },
+        "active": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "districtId", "departmentId", "priority", "active"]
+    },
+    "CivicReport": {
+      "title": "CivicReport",
+      "description": "Citizen-submitted civic issue report with validated Sohag coordinates, geohash, administrative area, routing state, and resolution proof.",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string", "pattern": "^SP-2026-[A-Z0-9]{5}$", "minLength": 13, "maxLength": 13 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 15, "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other"] },
+        "departmentId": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other", "unassigned"] },
+        "centerId": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "districtId": { "type": "string", "maxLength": 40 },
+        "villageId": { "type": "string", "maxLength": 60 },
+        "neighborhood": { "type": "string", "maxLength": 120 },
+        "locationText": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "geohash": { "type": "string", "minLength": 5, "maxLength": 12 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "routingStatus": { "type": "string", "enum": ["pending", "routed", "unmatched", "manual"] },
+        "routingRuleId": { "type": "string", "maxLength": 80 },
+        "linkedIssueId": { "type": "string", "maxLength": 128 },
+        "impactScore": { "type": "number" },
+        "resolutionNote": { "type": "string", "maxLength": 1000 },
+        "proofPhotoUrls": { "type": "array" },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "assigned", "in_progress", "resolved", "reopened", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "photoUrls": { "type": "array" },
+        "photoCount": { "type": "number" },
+        "lastChatAt": { "type": "string", "format": "date-time" },
+        "lastChatSenderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lastChatSenderName": { "type": "string", "maxLength": 120 },
+        "lastChatSenderRole": { "type": "string", "enum": ["citizen", "department_officer", "super_admin"] },
+        "lastChatPreview": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNumber", "ownerId", "ownerName", "title", "description", "category", "departmentId", "centerId", "locationText", "status", "photoUrls", "photoCount", "createdAt", "updatedAt"]
+    },
+    "LinkedIssue": {
+      "title": "LinkedIssue",
+      "description": "Shared issue grouping repeated proximate citizen reports without hiding or deleting individual submissions.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 24 },
+        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other"] },
+        "departmentId": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other"] },
+        "districtId": { "type": "string", "maxLength": 40 },
+        "villageId": { "type": "string", "maxLength": 60 },
+        "neighborhood": { "type": "string", "maxLength": 120 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "geohash": { "type": "string", "maxLength": 12 },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "assigned", "in_progress", "resolved", "reopened", "rejected"] },
+        "report_count": { "type": "number" },
+        "reportIds": { "type": "array" },
+        "impactScore": { "type": "number" },
+        "priorityScore": { "type": "number" },
+        "priorityLevel": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "resolutionNote": { "type": "string", "maxLength": 1000 },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "proofPhotoUrls": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "category", "departmentId", "districtId", "lat", "lng", "geohash", "status", "report_count", "reportIds", "impactScore", "priorityScore", "priorityLevel", "createdAt", "updatedAt"]
+    },
+    "StatusHistory": {
+      "title": "StatusHistory",
+      "description": "Strictly immutable audit log of every routing decision and status transition for reports and linked issues.",
+      "type": "object",
+      "properties": {
+        "entityType": { "type": "string", "enum": ["report", "issue"] },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "reportId": { "type": "string", "maxLength": 128 },
+        "issueId": { "type": "string", "maxLength": 128 },
+        "reportOwnerId": { "type": "string", "maxLength": 128 },
+        "departmentId": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other", "unassigned"] },
+        "fromStatus": { "type": "string", "maxLength": 40 },
+        "toStatus": { "type": "string", "enum": ["submitted", "under_review", "assigned", "in_progress", "resolved", "reopened", "rejected"] },
+        "routingRuleId": { "type": "string", "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 600 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "enum": ["citizen", "department_officer", "super_admin", "system"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entityType", "entityId", "departmentId", "fromStatus", "toStatus", "note", "actorUid", "actorName", "actorRole", "createdAt"]
+    },
+    "ReportEvent": {
+      "title": "ReportEvent",
+      "description": "Timeline milestone entry under a civic report.",
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["submitted", "under_review", "assigned", "in_progress", "resolved", "reopened", "rejected"] },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["status", "actorUid", "actorName", "note", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped notification with deep links for messages, status changes, department updates, resolutions, and approvals.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["new_message", "status_change", "department_update", "report_resolved", "official_approved", "official_rejected", "official_suspended", "report_update", "system"] },
+        "titleEn": { "type": "string", "maxLength": 140 },
+        "titleAr": { "type": "string", "maxLength": 140 },
+        "bodyEn": { "type": "string", "maxLength": 500 },
+        "bodyAr": { "type": "string", "maxLength": 500 },
+        "targetRoute": { "type": "string", "maxLength": 40 },
+        "targetTab": { "type": "string", "maxLength": 40 },
+        "targetReportId": { "type": "string", "maxLength": 128 },
+        "targetIssueId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "titleEn", "titleAr", "bodyEn", "bodyAr", "read", "createdAt"]
+    },
+    "ReportChatMessage": {
+      "title": "ReportChatMessage",
+      "description": "Strictly private one-thread-per-report chat message between reporting citizen and assigned department staff.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["citizen", "department_officer", "super_admin"] },
+        "text": { "type": "string", "maxLength": 1500 },
+        "attachmentUrl": { "type": "string", "maxLength": 1000 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "attachmentType": { "type": "string", "maxLength": 100 },
+        "readBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "senderId", "senderName", "senderRole", "text", "readBy", "createdAt"]
+    },
+    "PublicIssueUpdate": {
+      "title": "PublicIssueUpdate",
+      "description": "Official public progress update on a shared issue with zero personal contact information exposed.",
+      "type": "object",
+      "properties": {
+        "issueId": { "type": "string", "maxLength": 128 },
+        "departmentId": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other"] },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorRoleLabel": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "assigned", "in_progress", "resolved", "reopened", "rejected"] },
+        "message": { "type": "string", "maxLength": 1000 },
+        "proofPhotoUrls": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["issueId", "departmentId", "authorUid", "authorRoleLabel", "status", "message", "createdAt"]
+    },
+    "PublicMapPoint": {
+      "title": "PublicMapPoint",
+      "description": "Sanitized non-PII point for the public interactive Sohag map and analytics dashboard.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "maxLength": 140 },
+        "titleAr": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["roads", "lighting", "water", "waste", "facilities", "environment", "transport", "other"] },
+        "districtId": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "assigned", "in_progress", "resolved", "reopened", "rejected"] },
+        "priorityLevel": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "reportCount": { "type": "number" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "geohash": { "type": "string", "maxLength": 12 },
+        "resolutionHours": { "type": "number" },
+        "isSeededDemo": { "type": "boolean" },
+        "createdAtIso": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["titleEn", "titleAr", "category", "districtId", "status", "priorityLevel", "reportCount", "lat", "lng", "geohash", "isSeededDemo", "createdAtIso"]
+    },
+    "UserMessage": {
+      "title": "UserMessage",
+      "description": "Citizen-visible communication message tied to a civic report or department inquiry.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "reportId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 1000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "senderName", "subject", "body", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit trail recording RBAC approvals, rejections, suspensions, and routing updates.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "enum": ["official_request_approved", "official_request_rejected", "official_request_suspended", "super_admin_bootstrap", "report_manual_routed", "routing_rule_updated", "department_updated", "category_updated", "geographic_area_updated", "user_status_updated"] },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "targetEmail": { "type": "string", "maxLength": 254 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "actorUid", "actorEmail", "targetUid", "details", "createdAt"]
+    },
+    "AdminRegistry": {
+      "title": "AdminRegistry",
+      "description": "Server-managed registry of approved Super Admin UIDs.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "note": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["uid"]
+    },
+    "FileAttachment": {
+      "title": "FileAttachment",
+      "description": "Immutable compressed image or small PDF attachment stored in Firestore when Firebase Storage bucket is unavailable.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "contentType": { "type": "string", "enum": ["image/webp", "image/jpeg", "image/png", "application/pdf"] },
+        "dataBase64": { "type": "string", "minLength": 1, "maxLength": 920000 },
+        "size": { "type": "number" },
+        "scope": { "type": "string", "enum": ["official_attachment", "report_photo", "resolution_proof", "chat_attachment"] },
+        "departmentId": { "type": "string", "maxLength": 40 },
+        "reportId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportOwnerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fileName", "contentType", "dataBase64", "size", "scope", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private user profiles and RBAC roles." },
+    "/official_requests/{uid}": { "schema": { "$ref": "#/entities/OfficialRequest" }, "description": "Official verification requests." },
+    "/departments/{deptId}": { "schema": { "$ref": "#/entities/Department" }, "description": "Government departments directory configured by Super Admin." },
+    "/categories/{catId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Issue categories catalog configured by Super Admin." },
+    "/geographic_areas/{areaId}": { "schema": { "$ref": "#/entities/GeographicArea" }, "description": "Sohag districts and villages reference catalog." },
+    "/routing_rules/{ruleId}": { "schema": { "$ref": "#/entities/RoutingRule" }, "description": "Category + area to department routing rules." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/CivicReport" }, "description": "Citizen civic reports." },
+    "/reports/{reportId}/events/{eventId}": { "schema": { "$ref": "#/entities/ReportEvent" }, "description": "Timeline events per report." },
+    "/reports/{reportId}/chat_messages/{messageId}": { "schema": { "$ref": "#/entities/ReportChatMessage" }, "description": "Strictly private citizen-staff chat thread per report." },
+    "/issues/{issueId}": { "schema": { "$ref": "#/entities/LinkedIssue" }, "description": "Shared issues linking repeated proximate reports." },
+    "/issues/{issueId}/public_updates/{updateId}": { "schema": { "$ref": "#/entities/PublicIssueUpdate" }, "description": "Official public progress posts on linked issues (no PII)." },
+    "/public_map_points/{pointId}": { "schema": { "$ref": "#/entities/PublicMapPoint" }, "description": "Sanitized non-PII points for the public Sohag map." },
+    "/status_history/{entryId}": { "schema": { "$ref": "#/entities/StatusHistory" }, "description": "Immutable status and routing transition log." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User notifications." },
+    "/messages/{messageId}": { "schema": { "$ref": "#/entities/UserMessage" }, "description": "Direct user messages." },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable administrative audit logs." },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminRegistry" }, "description": "Read-only Super Admin UID registry." },
+    "/file_attachments/{fileId}": { "schema": { "$ref": "#/entities/FileAttachment" }, "description": "Immutable compressed images and small PDF attachments fallback when Storage bucket is unavailable." }
+  }
+}

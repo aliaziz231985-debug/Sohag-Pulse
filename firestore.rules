@@ -1,0 +1,1068 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Primitives (Zero-Trust & Denial-of-Wallet Evaluation Order)
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email.lower() in [
+          'alihossama2013@gmail.com',
+          'aliaziz231985@gmail.com'
+        ]
+      );
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function isActiveOfficerForDept(deptId) {
+      return isVerifiedUser() &&
+        deptId is string &&
+        deptId != 'unassigned' &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userDoc(request.auth.uid).role == 'department_officer' &&
+        userDoc(request.auth.uid).status == 'active' &&
+        userDoc(request.auth.uid).departmentId == deptId;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalPattern(data, field, maxLen, pattern) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen && data[field].matches(pattern));
+    }
+
+    function isValidOptionalNumber(data, field) {
+      return !(field in data) || (data[field] is number);
+    }
+
+    function isValidOptionalHttpsUrl(data, field, maxLen) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= maxLen &&
+        data[field].matches('^https://.+')
+      );
+    }
+
+    function isValidStoredFileUrl(val, maxLen) {
+      return val is string &&
+        val.size() <= maxLen &&
+        (val.matches('^https://.+') || val.matches('^firestore-file://[a-zA-Z0-9_\\-]+$'));
+    }
+
+    function isValidOptionalFileUrl(data, field, maxLen) {
+      return !(field in data) || isValidStoredFileUrl(data[field], maxLen);
+    }
+
+    function isValidCategory(val) {
+      return val in ['roads', 'lighting', 'water', 'waste', 'facilities', 'environment', 'transport', 'other'];
+    }
+
+    function isValidDepartmentOrUnassigned(val) {
+      return isValidCategory(val) || val == 'unassigned';
+    }
+
+    function isValidReportStatus(val) {
+      return val in ['submitted', 'under_review', 'assigned', 'in_progress', 'resolved', 'reopened', 'rejected'];
+    }
+
+    function isValidCenter(val) {
+      return val in [
+        'all_governorate',
+        'tima',
+        'tahta',
+        'juhayna',
+        'maragha',
+        'saqultah',
+        'sohag',
+        'akhmim',
+        'minshah',
+        'usayrat',
+        'girga',
+        'balyana',
+        'dar_el_salam'
+      ];
+    }
+
+    function isWithinSohagBounds(lat, lng) {
+      return lat is number && lng is number &&
+        lat >= 26.08 && lat <= 26.98 &&
+        lng >= 31.18 && lng <= 32.35;
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints (Synchronized with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'role', 'status', 'preferredLanguage', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL', 'role', 'status', 'preferredLanguage',
+          'preferredTheme', 'preferredCenterId', 'departmentId', 'assignedCenterId',
+          'lastActiveAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        isValidOptionalHttpsUrl(data, 'photoURL', 500) &&
+        data.role in ['citizen', 'department_officer', 'super_admin'] &&
+        data.status in ['active', 'pending_approval', 'suspended', 'rejected'] &&
+        data.preferredLanguage in ['en', 'ar'] &&
+        (!('preferredTheme' in data) || data.preferredTheme in ['light', 'dark']) &&
+        isValidOptionalPattern(data, 'preferredCenterId', 40, '^[a-zA-Z0-9_\\-]+$') &&
+        isValidOptionalPattern(data, 'departmentId', 40, '^[a-zA-Z0-9_\\-]+$') &&
+        isValidOptionalPattern(data, 'assignedCenterId', 40, '^[a-zA-Z0-9_\\-]+$') &&
+        (!('lastActiveAt' in data) || data.lastActiveAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOfficialRequest(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'fullName', 'departmentId', 'centerId', 'jobTitle',
+          'workPhone', 'justification', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'fullName', 'departmentId', 'centerId', 'jobTitle',
+          'workPhone', 'justification', 'documentUrl', 'documentName', 'documentPath',
+          'status', 'assignedDepartmentId', 'assignedCenterId', 'assignedRole',
+          'reviewNote', 'reviewedBy', 'reviewedByEmail', 'reviewedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        isValidCategory(data.departmentId) &&
+        isValidCenter(data.centerId) &&
+        data.jobTitle is string && data.jobTitle.size() >= 2 && data.jobTitle.size() <= 120 &&
+        data.workPhone is string && data.workPhone.size() == 11 && data.workPhone.matches('^01[0-9]{9}$') &&
+        data.justification is string && data.justification.size() >= 10 && data.justification.size() <= 1000 &&
+        isValidOptionalFileUrl(data, 'documentUrl', 1000) &&
+        isValidOptionalString(data, 'documentName', 200) &&
+        isValidOptionalString(data, 'documentPath', 400) &&
+        data.status in ['pending', 'approved', 'rejected', 'suspended'] &&
+        isValidOptionalString(data, 'assignedDepartmentId', 40) &&
+        isValidOptionalString(data, 'assignedCenterId', 40) &&
+        (!('assignedRole' in data) || data.assignedRole in ['department_officer', 'super_admin']) &&
+        isValidOptionalString(data, 'reviewNote', 500) &&
+        isValidOptionalString(data, 'reviewedBy', 128) &&
+        isValidOptionalString(data, 'reviewedByEmail', 254) &&
+        (!('reviewedAt' in data) || data.reviewedAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGeographicArea(data) {
+      return data.keys().hasAll(['id', 'type', 'nameEn', 'nameAr', 'lat', 'lng', 'active', 'villages']) &&
+        data.keys().hasOnly(['id', 'type', 'nameEn', 'nameAr', 'lat', 'lng', 'active', 'villages']) &&
+        data.id is string && data.id.size() <= 40 &&
+        data.type == 'district' &&
+        data.nameEn is string && data.nameEn.size() <= 100 &&
+        data.nameAr is string && data.nameAr.size() <= 100 &&
+        isWithinSohagBounds(data.lat, data.lng) &&
+        data.active is bool &&
+        data.villages is list && data.villages.size() <= 100;
+    }
+
+    function isValidDepartment(data) {
+      return data.keys().hasAll(['id', 'nameEn', 'nameAr', 'slaHours', 'active', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'nameEn', 'nameAr', 'descriptionEn', 'descriptionAr', 'slaHours', 'active', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 40 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.nameEn is string && data.nameEn.size() >= 2 && data.nameEn.size() <= 120 &&
+        data.nameAr is string && data.nameAr.size() >= 2 && data.nameAr.size() <= 120 &&
+        isValidOptionalString(data, 'descriptionEn', 300) &&
+        isValidOptionalString(data, 'descriptionAr', 300) &&
+        data.slaHours is number && data.slaHours >= 1 && data.slaHours <= 720 &&
+        data.active is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategoryRecord(data) {
+      return data.keys().hasAll(['id', 'nameEn', 'nameAr', 'departmentId', 'severityWeight', 'active', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'nameEn', 'nameAr', 'descriptionEn', 'descriptionAr', 'departmentId', 'severityWeight', 'active', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 40 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.nameEn is string && data.nameEn.size() >= 2 && data.nameEn.size() <= 120 &&
+        data.nameAr is string && data.nameAr.size() >= 2 && data.nameAr.size() <= 120 &&
+        isValidOptionalString(data, 'descriptionEn', 300) &&
+        isValidOptionalString(data, 'descriptionAr', 300) &&
+        data.departmentId is string && data.departmentId.size() >= 1 && data.departmentId.size() <= 40 && data.departmentId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.severityWeight is number && data.severityWeight >= 1 && data.severityWeight <= 5 &&
+        data.active is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRoutingRule(data) {
+      return data.keys().hasAll(['id', 'category', 'districtId', 'departmentId', 'priority', 'active']) &&
+        data.keys().hasOnly([
+          'id', 'category', 'districtId', 'villageId', 'departmentId',
+          'priority', 'active', 'description', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id.size() <= 80 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isValidCategory(data.category) &&
+        isValidCenter(data.districtId) &&
+        isValidOptionalString(data, 'villageId', 60) &&
+        isValidCategory(data.departmentId) &&
+        data.priority is number && data.priority >= 0 && data.priority <= 1000 &&
+        data.active is bool &&
+        isValidOptionalString(data, 'description', 300) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidCivicReport(data) {
+      return data.keys().hasAll([
+          'referenceNumber', 'ownerId', 'ownerName', 'title', 'description',
+          'category', 'departmentId', 'centerId', 'locationText', 'status',
+          'photoUrls', 'photoCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'referenceNumber', 'ownerId', 'ownerName', 'title', 'description',
+          'category', 'departmentId', 'centerId', 'districtId', 'villageId', 'neighborhood',
+          'locationText', 'lat', 'lng', 'geohash', 'latitude', 'longitude',
+          'routingStatus', 'routingRuleId', 'linkedIssueId', 'impactScore',
+          'resolutionNote', 'proofPhotoUrls',
+          'status', 'rejectionReason', 'photoUrls', 'photoCount',
+          'lastChatAt', 'lastChatSenderId', 'lastChatSenderName', 'lastChatSenderRole', 'lastChatPreview',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.referenceNumber is string && data.referenceNumber.size() == 13 &&
+        data.referenceNumber.matches('^SP-2026-[A-Z0-9]{5}$') &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 120 &&
+        data.title is string && data.title.size() >= 5 && data.title.size() <= 140 &&
+        data.description is string && data.description.size() >= 15 && data.description.size() <= 2000 &&
+        isValidCategory(data.category) &&
+        isValidDepartmentOrUnassigned(data.departmentId) &&
+        isValidCenter(data.centerId) &&
+        isValidOptionalString(data, 'districtId', 40) &&
+        isValidOptionalString(data, 'villageId', 60) &&
+        isValidOptionalString(data, 'neighborhood', 120) &&
+        data.locationText is string && data.locationText.size() >= 3 && data.locationText.size() <= 240 &&
+        (!('lat' in data) || !('lng' in data) || isWithinSohagBounds(data.lat, data.lng)) &&
+        isValidOptionalString(data, 'geohash', 12) &&
+        isValidOptionalNumber(data, 'latitude') &&
+        isValidOptionalNumber(data, 'longitude') &&
+        (!('routingStatus' in data) || data.routingStatus in ['pending', 'routed', 'unmatched', 'manual']) &&
+        isValidOptionalString(data, 'routingRuleId', 80) &&
+        isValidOptionalString(data, 'linkedIssueId', 128) &&
+        (!('impactScore' in data) || (data.impactScore is number && data.impactScore >= 1 && data.impactScore <= 5)) &&
+        isValidOptionalString(data, 'resolutionNote', 1000) &&
+        (!('proofPhotoUrls' in data) || (
+          data.proofPhotoUrls is list &&
+          data.proofPhotoUrls.size() <= 5 &&
+          (data.proofPhotoUrls.size() == 0 || isValidStoredFileUrl(data.proofPhotoUrls[0], 1000))
+        )) &&
+        isValidReportStatus(data.status) &&
+        isValidOptionalString(data, 'rejectionReason', 500) &&
+        data.photoUrls is list && data.photoUrls.size() <= 5 &&
+        (data.photoUrls.size() == 0 || isValidStoredFileUrl(data.photoUrls[0], 1000)) &&
+        data.photoCount is number && data.photoCount == data.photoUrls.size() &&
+        (!('lastChatAt' in data) || data.lastChatAt is timestamp) &&
+        isValidOptionalPattern(data, 'lastChatSenderId', 128, '^[a-zA-Z0-9_\\-]+$') &&
+        isValidOptionalString(data, 'lastChatSenderName', 120) &&
+        (!('lastChatSenderRole' in data) || data.lastChatSenderRole in ['citizen', 'department_officer', 'super_admin']) &&
+        isValidOptionalString(data, 'lastChatPreview', 180) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRoutingRuleMatch(data) {
+      return data.routingRuleId is string &&
+        exists(/databases/$(database)/documents/routing_rules/$(data.routingRuleId)) &&
+        get(/databases/$(database)/documents/routing_rules/$(data.routingRuleId)).data.active == true &&
+        get(/databases/$(database)/documents/routing_rules/$(data.routingRuleId)).data.category == data.category &&
+        get(/databases/$(database)/documents/routing_rules/$(data.routingRuleId)).data.departmentId == data.departmentId &&
+        (
+          get(/databases/$(database)/documents/routing_rules/$(data.routingRuleId)).data.districtId == 'all_governorate' ||
+          get(/databases/$(database)/documents/routing_rules/$(data.routingRuleId)).data.districtId == data.districtId
+        );
+    }
+
+    function isValidLinkedIssue(data) {
+      return data.keys().hasAll([
+          'code', 'title', 'category', 'departmentId', 'districtId',
+          'lat', 'lng', 'geohash', 'status', 'report_count', 'reportIds',
+          'impactScore', 'priorityScore', 'priorityLevel', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'code', 'title', 'category', 'departmentId', 'districtId', 'villageId', 'neighborhood',
+          'lat', 'lng', 'geohash', 'status', 'report_count', 'reportIds',
+          'impactScore', 'priorityScore', 'priorityLevel',
+          'resolutionNote', 'rejectionReason', 'proofPhotoUrls', 'createdAt', 'updatedAt'
+        ]) &&
+        data.code is string && data.code.size() <= 24 &&
+        data.title is string && data.title.size() >= 5 && data.title.size() <= 140 &&
+        isValidCategory(data.category) &&
+        isValidCategory(data.departmentId) &&
+        isValidCenter(data.districtId) &&
+        isValidOptionalString(data, 'villageId', 60) &&
+        isValidOptionalString(data, 'neighborhood', 120) &&
+        isWithinSohagBounds(data.lat, data.lng) &&
+        data.geohash is string && data.geohash.size() >= 5 && data.geohash.size() <= 12 &&
+        isValidReportStatus(data.status) &&
+        data.report_count is number && data.report_count >= 1 &&
+        data.reportIds is list && data.reportIds.size() == data.report_count && data.reportIds.size() <= 200 &&
+        (data.reportIds.size() == 0 || data.reportIds[0] is string) &&
+        data.impactScore is number && data.impactScore >= 1 && data.impactScore <= 5 &&
+        data.priorityScore is number && data.priorityScore >= 0 && data.priorityScore <= 100 &&
+        data.priorityLevel in ['low', 'medium', 'high', 'critical'] &&
+        isValidOptionalString(data, 'resolutionNote', 1000) &&
+        isValidOptionalString(data, 'rejectionReason', 500) &&
+        (!('proofPhotoUrls' in data) || (
+          data.proofPhotoUrls is list &&
+          data.proofPhotoUrls.size() <= 5 &&
+          (data.proofPhotoUrls.size() == 0 || isValidStoredFileUrl(data.proofPhotoUrls[0], 1000))
+        )) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStatusHistory(data) {
+      return data.keys().hasAll([
+          'entityType', 'entityId', 'departmentId', 'fromStatus', 'toStatus',
+          'note', 'actorUid', 'actorName', 'actorRole', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'entityType', 'entityId', 'reportId', 'issueId', 'reportOwnerId',
+          'departmentId', 'fromStatus', 'toStatus', 'routingRuleId',
+          'note', 'reason', 'actorUid', 'actorName', 'actorRole', 'createdAt'
+        ]) &&
+        data.entityType in ['report', 'issue'] &&
+        data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128 &&
+        isValidOptionalString(data, 'reportId', 128) &&
+        isValidOptionalString(data, 'issueId', 128) &&
+        isValidOptionalString(data, 'reportOwnerId', 128) &&
+        isValidDepartmentOrUnassigned(data.departmentId) &&
+        data.fromStatus is string && data.fromStatus.size() <= 40 &&
+        isValidReportStatus(data.toStatus) &&
+        isValidOptionalString(data, 'routingRuleId', 80) &&
+        data.note is string && data.note.size() <= 600 &&
+        isValidOptionalString(data, 'reason', 500) &&
+        data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+        data.actorName is string && data.actorName.size() <= 120 &&
+        data.actorRole in ['citizen', 'department_officer', 'super_admin', 'system'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidReportEvent(data) {
+      return data.keys().hasAll(['status', 'actorUid', 'actorName', 'note', 'createdAt']) &&
+        data.keys().hasOnly(['status', 'actorUid', 'actorName', 'note', 'createdAt']) &&
+        isValidReportStatus(data.status) &&
+        data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+        data.actorName is string && data.actorName.size() <= 120 &&
+        data.note is string && data.note.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['userId', 'type', 'titleEn', 'titleAr', 'bodyEn', 'bodyAr', 'read', 'createdAt']) &&
+        data.keys().hasOnly([
+          'userId', 'type', 'titleEn', 'titleAr', 'bodyEn', 'bodyAr',
+          'targetRoute', 'targetTab', 'targetReportId', 'targetIssueId',
+          'read', 'createdAt'
+        ]) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.type in [
+          'new_message', 'status_change', 'department_update', 'report_resolved',
+          'official_approved', 'official_rejected', 'official_suspended', 'report_update', 'system'
+        ] &&
+        data.titleEn is string && data.titleEn.size() <= 140 &&
+        data.titleAr is string && data.titleAr.size() <= 140 &&
+        data.bodyEn is string && data.bodyEn.size() <= 500 &&
+        data.bodyAr is string && data.bodyAr.size() <= 500 &&
+        (!('targetRoute' in data) || data.targetRoute in ['citizen', 'department', 'admin', 'analytics-map', 'landing']) &&
+        isValidOptionalString(data, 'targetTab', 40) &&
+        isValidOptionalString(data, 'targetReportId', 128) &&
+        isValidOptionalString(data, 'targetIssueId', 128) &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['reportId', 'senderId', 'senderName', 'senderRole', 'text', 'readBy', 'createdAt']) &&
+        data.keys().hasOnly([
+          'reportId', 'senderId', 'senderName', 'senderRole', 'text',
+          'attachmentUrl', 'attachmentName', 'attachmentType', 'readBy', 'createdAt'
+        ]) &&
+        data.reportId is string && data.reportId.size() <= 128 &&
+        data.senderId is string && data.senderId.size() <= 128 &&
+        data.senderName is string && data.senderName.size() <= 120 &&
+        data.senderRole in ['citizen', 'department_officer', 'super_admin'] &&
+        data.text is string && data.text.size() <= 1500 &&
+        isValidOptionalFileUrl(data, 'attachmentUrl', 1000) &&
+        isValidOptionalString(data, 'attachmentName', 200) &&
+        isValidOptionalString(data, 'attachmentType', 100) &&
+        data.readBy is list && data.readBy.size() <= 20 &&
+        (data.readBy.size() == 0 || data.readBy[0] is string) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPublicIssueUpdate(data) {
+      return data.keys().hasAll(['issueId', 'departmentId', 'authorUid', 'authorRoleLabel', 'status', 'message', 'createdAt']) &&
+        data.keys().hasOnly([
+          'issueId', 'departmentId', 'authorUid', 'authorRoleLabel', 'status', 'message', 'proofPhotoUrls', 'createdAt'
+        ]) &&
+        data.issueId is string && data.issueId.size() <= 128 &&
+        isValidCategory(data.departmentId) &&
+        data.authorUid is string && data.authorUid.size() <= 128 &&
+        data.authorRoleLabel is string && data.authorRoleLabel.size() <= 80 &&
+        isValidReportStatus(data.status) &&
+        data.message is string && data.message.size() >= 3 && data.message.size() <= 1000 &&
+        (!('proofPhotoUrls' in data) || (
+          data.proofPhotoUrls is list &&
+          data.proofPhotoUrls.size() <= 5 &&
+          (data.proofPhotoUrls.size() == 0 || isValidStoredFileUrl(data.proofPhotoUrls[0], 1000))
+        )) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPublicMapPoint(data) {
+      return data.keys().hasAll([
+          'titleEn', 'titleAr', 'category', 'districtId', 'status',
+          'priorityLevel', 'reportCount', 'lat', 'lng', 'geohash', 'isSeededDemo', 'createdAtIso'
+        ]) &&
+        data.keys().hasOnly([
+          'titleEn', 'titleAr', 'category', 'districtId', 'status',
+          'priorityLevel', 'reportCount', 'lat', 'lng', 'geohash', 'resolutionHours', 'isSeededDemo', 'createdAtIso'
+        ]) &&
+        data.titleEn is string && data.titleEn.size() <= 140 &&
+        data.titleAr is string && data.titleAr.size() <= 140 &&
+        isValidCategory(data.category) &&
+        isValidCenter(data.districtId) &&
+        isValidReportStatus(data.status) &&
+        data.priorityLevel in ['low', 'medium', 'high', 'critical'] &&
+        data.reportCount is number && data.reportCount >= 1 &&
+        isWithinSohagBounds(data.lat, data.lng) &&
+        data.geohash is string && data.geohash.size() <= 12 &&
+        isValidOptionalNumber(data, 'resolutionHours') &&
+        data.isSeededDemo is bool &&
+        data.createdAtIso is string && data.createdAtIso.size() <= 40;
+    }
+
+    function isValidUserMessage(data) {
+      return data.keys().hasAll(['recipientId', 'senderId', 'senderName', 'subject', 'body', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['recipientId', 'senderId', 'senderName', 'reportId', 'subject', 'body', 'read', 'createdAt']) &&
+        data.recipientId is string && data.recipientId.size() >= 1 && data.recipientId.size() <= 128 && data.recipientId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128 &&
+        data.senderName is string && data.senderName.size() <= 120 &&
+        isValidOptionalString(data, 'reportId', 128) &&
+        data.subject is string && data.subject.size() <= 140 &&
+        data.body is string && data.body.size() <= 1000 &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['action', 'actorUid', 'actorEmail', 'targetUid', 'details', 'createdAt']) &&
+        data.keys().hasOnly(['action', 'actorUid', 'actorEmail', 'targetUid', 'targetEmail', 'details', 'createdAt']) &&
+        data.action in [
+          'official_request_approved',
+          'official_request_rejected',
+          'official_request_suspended',
+          'super_admin_bootstrap',
+          'report_manual_routed',
+          'routing_rule_updated',
+          'department_updated',
+          'category_updated',
+          'geographic_area_updated',
+          'user_status_updated'
+        ] &&
+        data.actorUid is string && data.actorUid.size() <= 128 &&
+        data.actorEmail is string && data.actorEmail.size() <= 254 &&
+        data.targetUid is string && data.targetUid.size() <= 128 &&
+        isValidOptionalString(data, 'targetEmail', 254) &&
+        data.details is string && data.details.size() <= 600 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidFileAttachment(data) {
+      return data.keys().hasAll([
+          'ownerId', 'fileName', 'contentType', 'dataBase64', 'size', 'scope', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'fileName', 'contentType', 'dataBase64', 'size',
+          'scope', 'departmentId', 'reportId', 'reportOwnerId', 'createdAt'
+        ]) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200 &&
+        data.contentType in ['image/webp', 'image/jpeg', 'image/png', 'application/pdf'] &&
+        data.dataBase64 is string && data.dataBase64.size() >= 1 && data.dataBase64.size() <= 920000 &&
+        data.size is number && data.size >= 1 && data.size <= 690000 &&
+        data.scope in ['official_attachment', 'report_photo', 'resolution_proof', 'chat_attachment'] &&
+        (!('departmentId' in data) || isValidDepartmentOrUnassigned(data.departmentId)) &&
+        isValidOptionalPattern(data, 'reportId', 128, '^[a-zA-Z0-9_\\-]+$') &&
+        isValidOptionalPattern(data, 'reportOwnerId', 128, '^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // /users/{uid} — Strict PII Isolation & Anti-Elevation
+    // -------------------------------------------------------------------------
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(uid) &&
+        isOwner(uid) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        !('departmentId' in incoming()) &&
+        !('assignedCenterId' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().role in ['citizen', 'super_admin'] &&
+            incoming().status == 'active'
+          ) ||
+          (
+            incoming().role == 'citizen' &&
+            (
+              incoming().status == 'active' ||
+              (
+                incoming().status == 'pending_approval' &&
+                existsAfter(/databases/$(database)/documents/official_requests/$(uid))
+              )
+            )
+          )
+        );
+
+      allow update: if isValidId(uid) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'role', 'status', 'departmentId', 'assignedCenterId',
+              'preferredLanguage', 'preferredTheme', 'lastActiveAt', 'updatedAt'
+            ])
+          ) ||
+          (
+            isOwner(uid) &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'photoURL', 'preferredLanguage', 'preferredTheme',
+              'preferredCenterId', 'lastActiveAt', 'updatedAt'
+            ])
+          ) ||
+          (
+            isOwner(uid) &&
+            existing().role == 'citizen' &&
+            existing().status == 'active' &&
+            incoming().role == 'citizen' &&
+            incoming().status == 'pending_approval' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+            existsAfter(/databases/$(database)/documents/official_requests/$(uid))
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /official_requests/{uid} — Pending Verification Workflow
+    // -------------------------------------------------------------------------
+    match /official_requests/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(uid) &&
+        isOwner(uid) &&
+        isValidOfficialRequest(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().status == 'pending' &&
+        (!('documentPath' in incoming()) ||
+          incoming().documentPath.matches('^official_attachments/' + uid + '/.+') ||
+          incoming().documentPath.matches('^file_attachments/[a-zA-Z0-9_\\-]+$')) &&
+        !('reviewNote' in incoming()) &&
+        !('reviewedBy' in incoming()) &&
+        !('assignedRole' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/users/$(uid));
+
+      allow update: if isValidId(uid) &&
+        isValidOfficialRequest(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().reviewedBy == request.auth.uid &&
+            incoming().reviewedByEmail == request.auth.token.email &&
+            incoming().reviewedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'assignedDepartmentId', 'assignedCenterId', 'assignedRole',
+              'reviewNote', 'reviewedBy', 'reviewedByEmail', 'reviewedAt', 'updatedAt'
+            ])
+          ) ||
+          (
+            isOwner(uid) &&
+            existing().status == 'pending' &&
+            incoming().status == 'pending' &&
+            (!('documentPath' in incoming()) ||
+              incoming().documentPath.matches('^official_attachments/' + uid + '/.+') ||
+              incoming().documentPath.matches('^file_attachments/[a-zA-Z0-9_\\-]+$')) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'departmentId', 'centerId', 'jobTitle', 'workPhone',
+              'justification', 'documentUrl', 'documentName', 'documentPath', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /departments/{deptId} — Public Directory, Super Admin CRUD
+    // -------------------------------------------------------------------------
+    match /departments/{deptId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(deptId) &&
+        isAdmin() &&
+        isValidDepartment(incoming()) &&
+        incoming().id == deptId &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /categories/{catId} — Public Issue Category Catalog, Super Admin CRUD
+    // -------------------------------------------------------------------------
+    match /categories/{catId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(catId) &&
+        isAdmin() &&
+        isValidCategoryRecord(incoming()) &&
+        incoming().id == catId &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /geographic_areas/{areaId} — Public Sohag Districts & Villages Reference
+    // -------------------------------------------------------------------------
+    match /geographic_areas/{areaId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(areaId) && isAdmin() && isValidGeographicArea(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /routing_rules/{ruleId} — Category + Area -> Department Rules
+    // -------------------------------------------------------------------------
+    match /routing_rules/{ruleId} {
+      allow get, list: if isVerifiedUser();
+      allow create, update: if isValidId(ruleId) && isAdmin() && isValidRoutingRule(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /reports/{reportId} — Verified Routing, Bounds & Department Isolation
+    // -------------------------------------------------------------------------
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && isVerifiedUser() && (
+        existing().ownerId == request.auth.uid ||
+        isAdmin() ||
+        isActiveOfficerForDept(existing().departmentId)
+      );
+
+      allow list: if isVerifiedUser() && (
+        resource.data.ownerId == request.auth.uid ||
+        isAdmin() ||
+        isActiveOfficerForDept(resource.data.departmentId)
+      );
+
+      allow create: if isValidId(reportId) &&
+        isVerifiedUser() &&
+        isValidCivicReport(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        !('rejectionReason' in incoming()) &&
+        !('resolutionNote' in incoming()) &&
+        !('linkedIssueId' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            // Trusted rule-verified auto-routing
+            incoming().routingStatus == 'routed' &&
+            incoming().status == 'assigned' &&
+            isValidRoutingRuleMatch(incoming())
+          ) ||
+          (
+            // Unmatched report -> Super Admin Review Queue
+            incoming().routingStatus == 'unmatched' &&
+            incoming().status == 'under_review' &&
+            incoming().departmentId == 'unassigned'
+          ) ||
+          (
+            // Legacy/server-pending initial submission
+            incoming().status == 'submitted' &&
+            incoming().departmentId == 'unassigned' &&
+            (!('routingStatus' in incoming()) || incoming().routingStatus == 'pending')
+          )
+        );
+
+      allow update: if isValidId(reportId) &&
+        isVerifiedUser() &&
+        isValidCivicReport(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().referenceNumber == existing().referenceNumber &&
+        incoming().category == existing().category &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'departmentId', 'routingStatus', 'routingRuleId',
+              'rejectionReason', 'resolutionNote', 'proofPhotoUrls',
+              'linkedIssueId', 'impactScore',
+              'lastChatAt', 'lastChatSenderId', 'lastChatSenderName', 'lastChatSenderRole', 'lastChatPreview',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            isActiveOfficerForDept(existing().departmentId) &&
+            incoming().departmentId == existing().departmentId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'rejectionReason', 'resolutionNote', 'proofPhotoUrls',
+              'linkedIssueId', 'impactScore',
+              'lastChatAt', 'lastChatSenderId', 'lastChatSenderName', 'lastChatSenderRole', 'lastChatPreview',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastChatAt', 'lastChatSenderId', 'lastChatSenderName', 'lastChatSenderRole', 'lastChatPreview',
+              'updatedAt'
+            ]) &&
+            incoming().lastChatAt == request.time &&
+            incoming().lastChatSenderId == request.auth.uid &&
+            incoming().lastChatSenderRole == 'citizen'
+          )
+        );
+
+      allow delete: if false;
+
+      // Timeline events subcollection (Master Gate parent lookup)
+      match /events/{eventId} {
+        allow get, list: if isValidId(reportId) && isVerifiedUser() && (
+          get(/databases/$(database)/documents/reports/$(reportId)).data.ownerId == request.auth.uid ||
+          isAdmin() ||
+          isActiveOfficerForDept(get(/databases/$(database)/documents/reports/$(reportId)).data.departmentId)
+        );
+
+        allow create: if isValidId(reportId) && isValidId(eventId) &&
+          isVerifiedUser() &&
+          isValidReportEvent(incoming()) &&
+          incoming().actorUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          (
+            (
+              getAfter(/databases/$(database)/documents/reports/$(reportId)).data.ownerId == request.auth.uid &&
+              incoming().status in ['submitted', 'under_review', 'assigned']
+            ) ||
+            isAdmin() ||
+            isActiveOfficerForDept(get(/databases/$(database)/documents/reports/$(reportId)).data.departmentId)
+          );
+
+        allow update, delete: if false;
+      }
+
+      // Strictly private one-thread-per-report chat (citizen <-> assigned department staff ONLY)
+      match /chat_messages/{messageId} {
+        allow get, list: if isValidId(reportId) && isVerifiedUser() && (
+          get(/databases/$(database)/documents/reports/$(reportId)).data.ownerId == request.auth.uid ||
+          isAdmin() ||
+          isActiveOfficerForDept(get(/databases/$(database)/documents/reports/$(reportId)).data.departmentId)
+        );
+
+        allow create: if isValidId(reportId) && isValidId(messageId) &&
+          isVerifiedUser() &&
+          isValidChatMessage(incoming()) &&
+          incoming().reportId == reportId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().readBy.size() == 1 &&
+          incoming().readBy[0] == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          (
+            (incoming().senderRole == 'citizen' &&
+              get(/databases/$(database)/documents/reports/$(reportId)).data.ownerId == request.auth.uid) ||
+            (incoming().senderRole == 'department_officer' && (
+              isActiveOfficerForDept(get(/databases/$(database)/documents/reports/$(reportId)).data.departmentId) ||
+              isAdmin()
+            )) ||
+            (incoming().senderRole == 'super_admin' && isAdmin())
+          );
+
+        // Read receipts ONLY (append-only so existing receipts cannot be erased)
+        allow update: if isValidId(reportId) && isValidId(messageId) &&
+          isVerifiedUser() &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['readBy']) &&
+          incoming().readBy is list && incoming().readBy.size() <= 20 &&
+          incoming().readBy.hasAll(existing().readBy) &&
+          (
+            get(/databases/$(database)/documents/reports/$(reportId)).data.ownerId == request.auth.uid ||
+            isAdmin() ||
+            isActiveOfficerForDept(get(/databases/$(database)/documents/reports/$(reportId)).data.departmentId)
+          );
+
+        allow delete: if false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // /issues/{issueId} — Shared Linked Issues & Public Updates Subcollection
+    // -------------------------------------------------------------------------
+    match /issues/{issueId} {
+      allow get: if isValidId(issueId) && isVerifiedUser() && (
+        isAdmin() || isActiveOfficerForDept(existing().departmentId)
+      );
+      allow list: if isVerifiedUser() && (
+        isAdmin() || isActiveOfficerForDept(resource.data.departmentId)
+      );
+      allow create: if isValidId(issueId) &&
+        isVerifiedUser() &&
+        isValidLinkedIssue(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || isActiveOfficerForDept(incoming().departmentId));
+      allow update: if isValidId(issueId) &&
+        isVerifiedUser() &&
+        isValidLinkedIssue(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().departmentId == existing().departmentId &&
+        incoming().category == existing().category &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || isActiveOfficerForDept(existing().departmentId));
+      allow delete: if false;
+
+      // Public Issue Updates (official progress posts, ZERO personal contact info)
+      match /public_updates/{updateId} {
+        allow get, list: if isValidId(issueId) && isVerifiedUser();
+        allow create: if isValidId(issueId) && isValidId(updateId) &&
+          isVerifiedUser() &&
+          isValidPublicIssueUpdate(incoming()) &&
+          incoming().issueId == issueId &&
+          incoming().authorUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          (isAdmin() || isActiveOfficerForDept(incoming().departmentId));
+        allow update, delete: if false;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // /public_map_points/{pointId} — Strictly Non-PII Public Map & Analytics
+    // -------------------------------------------------------------------------
+    match /public_map_points/{pointId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(pointId) && isAdmin() && isValidPublicMapPoint(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /status_history/{entryId} — Strictly Immutable Routing & Status History
+    // -------------------------------------------------------------------------
+    match /status_history/{entryId} {
+      allow get: if isValidId(entryId) && isVerifiedUser() && (
+        isAdmin() ||
+        existing().reportOwnerId == request.auth.uid ||
+        isActiveOfficerForDept(existing().departmentId)
+      );
+      allow list: if isVerifiedUser() && (
+        isAdmin() ||
+        resource.data.reportOwnerId == request.auth.uid ||
+        isActiveOfficerForDept(resource.data.departmentId)
+      );
+      allow create: if isValidId(entryId) &&
+        isVerifiedUser() &&
+        isValidStatusHistory(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (
+          (
+            incoming().actorRole == 'citizen' &&
+            incoming().entityType == 'report' &&
+            incoming().toStatus in ['submitted', 'under_review', 'assigned'] &&
+            getAfter(/databases/$(database)/documents/reports/$(incoming().entityId)).data.ownerId == request.auth.uid
+          ) ||
+          (
+            incoming().actorRole == 'department_officer' && (
+              isActiveOfficerForDept(incoming().departmentId) ||
+              isAdmin()
+            )
+          ) ||
+          (incoming().actorRole == 'super_admin' && isAdmin())
+        );
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /notifications/{notificationId}
+    // -------------------------------------------------------------------------
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isVerifiedUser() && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isValidId(notificationId) &&
+        isVerifiedUser() &&
+        isValidNotification(incoming()) &&
+        incoming().read == false &&
+        incoming().createdAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().type in ['new_message', 'status_change', 'department_update', 'report_resolved', 'report_update'] &&
+            (!('targetRoute' in incoming()) || incoming().targetRoute != 'admin') &&
+            exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+            userDoc(request.auth.uid).role == 'department_officer' &&
+            userDoc(request.auth.uid).status == 'active'
+          )
+        );
+      allow update: if isValidId(notificationId) &&
+        isOwner(existing().userId) &&
+        isValidNotification(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /messages/{messageId}
+    // -------------------------------------------------------------------------
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && isVerifiedUser() && (
+        existing().recipientId == request.auth.uid ||
+        existing().senderId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.recipientId == request.auth.uid || isAdmin()
+      );
+      allow create: if isValidId(messageId) &&
+        isAdmin() &&
+        isValidUserMessage(incoming()) &&
+        incoming().senderId == request.auth.uid &&
+        incoming().read == false &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(messageId) &&
+        isOwner(existing().recipientId) &&
+        isValidUserMessage(incoming()) &&
+        incoming().recipientId == existing().recipientId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /audit_logs/{logId} — Strictly Immutable Administrative Audit Trail
+    // -------------------------------------------------------------------------
+    match /audit_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(logId) &&
+        isAdmin() &&
+        isValidAuditLog(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().actorEmail == request.auth.token.email &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /admins/{uid} — Out-of-Band / Cloud Function Super Admin Registry
+    // -------------------------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // /file_attachments/{fileId} — Immutable compressed files fallback when Storage bucket is unavailable
+    match /file_attachments/{fileId} {
+      allow get: if isValidId(fileId) && isVerifiedUser() && (
+        existing().ownerId == request.auth.uid ||
+        isAdmin() ||
+        existing().scope == 'resolution_proof' ||
+        ('reportOwnerId' in existing() && existing().reportOwnerId == request.auth.uid) ||
+        ('departmentId' in existing() && isActiveOfficerForDept(existing().departmentId)) ||
+        ('reportId' in existing() && isActiveOfficerForDept(get(/databases/$(database)/documents/reports/$(existing().reportId)).data.departmentId)) ||
+        (
+          existing().scope == 'report_photo' &&
+          !('departmentId' in existing()) &&
+          !('reportId' in existing()) &&
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          userDoc(request.auth.uid).role == 'department_officer' &&
+          userDoc(request.auth.uid).status == 'active'
+        )
+      );
+      allow list: if false;
+      allow create: if isValidId(fileId) &&
+        isVerifiedUser() &&
+        isValidFileAttachment(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Startup connectivity check (non-PII, read-only)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}

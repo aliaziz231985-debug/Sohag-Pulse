@@ -99,7 +99,7 @@ export function DepartmentLayout({
         <div className="flex items-center gap-2.5 min-w-0">
           <BrandMark className="h-6 w-6" />
           <div className="min-w-0">
-            <span className="block text-sm font-bold text-[#FFFFFF] truncate">
+            <span className="font-display block text-sm font-bold text-[#FFFFFF] truncate">
               {t.brand.name}
             </span>
             {departmentName && (
@@ -186,11 +186,11 @@ export function DepartmentLayout({
 
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-[#2B1910]/65 backdrop-blur-[2px] animate-fade-in"
+          className="fixed inset-0 z-50 lg:hidden flex bg-[#140C08]/75 animate-fade-in"
           onClick={() => setDrawerOpen(false)}
         >
           <aside
-            className="w-[272px] max-w-[85vw] h-full border-e border-[#3A2115] dark:border-[#5E3A28] shadow-xl animate-drawer-start"
+            className="w-[272px] max-w-[85vw] h-full border-e border-[#23150E] dark:border-[#4D3426] animate-drawer-start"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarContent()}

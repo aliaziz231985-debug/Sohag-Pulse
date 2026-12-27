@@ -875,10 +875,10 @@ export function SuperAdminQueuePage({
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap',
+              'inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap',
               tab === id
-                ? 'bg-[#FFFFFF] dark:bg-[#2C1C14] text-[#4A2C1D] dark:text-[#D6C5AA] shadow-sm'
-                : 'text-[#4F3629] dark:text-[#D9CBB5]'
+                ? 'border-[#3A2115] bg-[#FFFFFF] dark:border-[#D6C5AA] dark:bg-[#2C1C14] text-[#4A2C1D] dark:text-[#D6C5AA]'
+                : 'border-transparent text-[#4F3629] dark:text-[#D9CBB5]'
             )}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -1418,8 +1418,8 @@ export function SuperAdminQueuePage({
                     />
                   </div>
                   <p className="text-xs text-[#4F3629] dark:text-[#EDE5D6]">
-                    {mockOfficialRequest.jobTitle} · {mockOfficialRequest.email} ·{' '}
-                    {isAr ? 'محفوظ في الذاكرة فقط' : 'In-memory demo only'}
+                    {mockOfficialRequest.jobTitle} | {mockOfficialRequest.email} |{' '}
+                    {isAr ? 'محلي' : 'Local session'}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1434,15 +1434,13 @@ export function SuperAdminQueuePage({
                       });
                       showToast({
                         variant: 'success',
-                        title: isAr
-                          ? 'تم قبول الطلب التجريبي (في الذاكرة)'
-                          : 'Demo request accepted (in-memory)',
+                        title: isAr ? 'تم قبول الطلب' : 'Request accepted',
                         description: mockOfficialRequest.email,
                       });
                     }}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{isAr ? 'قبول (تجريبي)' : 'Accept (Demo)'}</span>
+                    <span>{isAr ? 'قبول' : 'Accept'}</span>
                   </Button>
                   <Button
                     variant="danger"
@@ -1455,15 +1453,13 @@ export function SuperAdminQueuePage({
                       });
                       showToast({
                         variant: 'warning',
-                        title: isAr
-                          ? 'تم رفض الطلب التجريبي (في الذاكرة)'
-                          : 'Demo request denied (in-memory)',
+                        title: isAr ? 'تم رفض الطلب' : 'Request denied',
                         description: mockOfficialRequest.email,
                       });
                     }}
                   >
                     <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{isAr ? 'رفض (تجريبي)' : 'Deny (Demo)'}</span>
+                    <span>{isAr ? 'رفض' : 'Deny'}</span>
                   </Button>
                 </div>
               </div>

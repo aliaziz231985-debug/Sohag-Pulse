@@ -12,23 +12,23 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#3A2115] text-[#FFFFFF] hover:bg-[#2B180F] active:bg-[#1E100A] dark:bg-[#D6C5AA] dark:text-[#23150E] dark:hover:bg-[#E5DAC8] border border-transparent',
+    'bg-[#23150E] text-[#FFFFFF] hover:bg-[#3A2115] active:bg-[#140C08] dark:bg-[#E5DAC8] dark:text-[#140C08] dark:hover:bg-[#FFFFFF] border border-[#23150E] dark:border-[#E5DAC8]',
   secondary:
-    'bg-[#EFE7DA] text-[#23150E] hover:bg-[#E5DAC8] dark:bg-[#291B13] dark:text-[#FAF7F2] dark:hover:bg-[#38251B] border border-transparent',
+    'bg-[#F7F2EA] text-[#23150E] hover:bg-[#E5DAC8] dark:bg-[#291B13] dark:text-[#FAF7F2] dark:hover:bg-[#38251B] border border-[#C2AE8E] dark:border-[#4D3426]',
   accent:
-    'bg-[#D6C5AA] text-[#23150E] hover:bg-[#C2AE8E] active:bg-[#AE9978] font-semibold dark:bg-[#D6C5AA] dark:text-[#23150E] dark:hover:bg-[#E5DAC8] border border-transparent',
+    'bg-[#D6C5AA] text-[#23150E] hover:bg-[#C2AE8E] active:bg-[#B09B7A] font-semibold border border-[#B09B7A] dark:border-[#D6C5AA]',
   outline:
-    'bg-transparent text-[#23150E] dark:text-[#FAF7F2] border border-[#D4C4AC] dark:border-[#4D3426] hover:bg-[#F7F2EA] dark:hover:bg-[#291B13]',
+    'bg-transparent text-[#23150E] dark:text-[#FAF7F2] border border-[#B8A58A] dark:border-[#4D3426] hover:bg-[#F7F2EA] dark:hover:bg-[#291B13] hover:border-[#3A2115] dark:hover:border-[#D6C5AA]',
   ghost:
     'bg-transparent text-[#4F3629] dark:text-[#EDE5D6] hover:bg-[#F7F2EA] dark:hover:bg-[#291B13] hover:text-[#23150E] dark:hover:text-[#FFFFFF] border border-transparent',
   danger:
-    'bg-[#B42318] text-white hover:bg-[#912018] dark:bg-[#D92D20] dark:hover:bg-[#B42318] border border-transparent',
+    'bg-[#9A251B] text-[#FFFFFF] hover:bg-[#7E1E16] dark:bg-[#B42318] dark:hover:bg-[#912018] border border-[#7E1E16]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3.5 text-xs gap-1.5',
-  md: 'h-10 px-5 text-sm gap-2',
-  lg: 'h-12 px-6 text-sm font-semibold gap-2.5',
+  sm: 'h-8 px-3 text-xs gap-1.5',
+  md: 'h-9 px-4 text-sm gap-2',
+  lg: 'h-11 px-5 text-sm font-semibold gap-2',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -38,7 +38,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         className={cn(
-          'inline-flex items-center justify-center rounded-lg font-medium whitespace-nowrap shrink-0 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6C5AA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFFFF] dark:focus-visible:ring-offset-[#140C08] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer',
+          'inline-flex items-center justify-center rounded-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3A2115] dark:focus-visible:ring-[#D6C5AA] focus-visible:ring-offset-1 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer',
           variantStyles[variant],
           sizeStyles[size],
           fullWidth && 'w-full',

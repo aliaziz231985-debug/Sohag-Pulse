@@ -7,7 +7,6 @@ import {
   MessageSquare,
   Search,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { PrivateReportChat } from './PrivateReportChat';
 import {
@@ -323,24 +322,21 @@ export function AllReportsManager({
     <div className="space-y-5">
       {/* Auto-routing setup prompt if not initialized yet */}
       {needsRoutingSetup && onSetupDepartmentsAndRouting && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-[#D6C5AA]/60 bg-[#F5F0E6] dark:bg-[#21150F] px-4 py-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-sm border border-[#C2AE8E] dark:border-[#4D3426] bg-[#FAF7F2] dark:bg-[#1E130D] px-4 py-3">
           <div className="space-y-0.5">
-            <p className="text-sm font-semibold text-[#4A2C1D] dark:text-[#FFFFFF] inline-flex items-center gap-1.5">
-              <Sparkles className="h-4 w-4 text-[#7A4E2D] dark:text-[#D6C5AA]" aria-hidden="true" />
-              <span>
-                {isAr
-                  ? 'فعّل التوجيه التلقائي للقطاعات السبعة الرسمية'
-                  : 'Activate auto-routing for all 7 official departments'}
-              </span>
-            </p>
-            <p className="text-xs text-[#4F3629] dark:text-[#D9CBB5]">
+            <p className="text-sm font-semibold text-[#23150E] dark:text-[#FFFFFF]">
               {isAr
-                ? 'سيتم تهيئة الجهات السبع وقواعد التوجيه ليصل كل بلاغ جديد مباشرةً لمسؤول قطاعه.'
-                : 'Seeds the 7 departments, categories, districts, and routing rules so new citizen reports go straight to the right official.'}
+                ? 'تفعيل التوجيه التلقائي للقطاعات السبعة'
+                : 'Initialize department routing rules'}
+            </p>
+            <p className="text-xs text-[#6E5242] dark:text-[#C0B099]">
+              {isAr
+                ? 'إنشاء الجهات السبع وقواعد توجيه البلاغات.'
+                : 'Creates the 7 departments, categories, and routing rules.'}
             </p>
           </div>
           <Button
-            variant="accent"
+            variant="primary"
             size="sm"
             disabled={setupBusy}
             onClick={() => void onSetupDepartmentsAndRouting()}
@@ -348,10 +344,10 @@ export function AllReportsManager({
             {setupBusy
               ? isAr
                 ? 'جارٍ التفعيل...'
-                : 'Activating...'
+                : 'Initializing...'
               : isAr
-                ? 'تفعيل القطاعات السبعة الآن'
-                : 'Activate 7 Departments'}
+                ? 'تفعيل القطاعات'
+                : 'Initialize'}
           </Button>
         </div>
       )}
@@ -363,10 +359,10 @@ export function AllReportsManager({
             type="button"
             onClick={() => setCategoryFilter('all')}
             className={cn(
-              'min-w-0 rounded-lg border p-3 text-start transition-colors cursor-pointer space-y-1',
+              'min-w-0 rounded-sm border p-3 text-start transition-colors cursor-pointer space-y-1',
               categoryFilter === 'all'
-                ? 'border-[#4A2C1D] bg-[#4A2C1D] text-[#FFFFFF] dark:border-[#D6C5AA] dark:bg-[#D6C5AA] dark:text-[#2B1910]'
-                : 'border-[#E0D5C1] bg-[#F5F0E6] text-[#2B1910] hover:border-[#D6C5AA] dark:border-[#3F2A1E] dark:bg-[#21150F] dark:text-[#FFFFFF]'
+                ? 'border-[#23150E] bg-[#23150E] text-[#FFFFFF] dark:border-[#E5DAC8] dark:bg-[#E5DAC8] dark:text-[#140C08]'
+                : 'border-[#D4C4AC] bg-[#FFFFFF] text-[#23150E] hover:border-[#3A2115] dark:border-[#3A271C] dark:bg-[#1E130D] dark:text-[#FAF7F2]'
             )}
           >
             <p className="text-[11px] font-semibold truncate">
@@ -395,10 +391,10 @@ export function AllReportsManager({
                 type="button"
                 onClick={() => setCategoryFilter(cat.id)}
                 className={cn(
-                  'min-w-0 rounded-lg border p-3 text-start transition-colors cursor-pointer space-y-1',
+                  'min-w-0 rounded-sm border p-3 text-start transition-colors cursor-pointer space-y-1',
                   active
-                    ? 'border-[#D6C5AA] bg-[#4A2C1D] text-[#FFFFFF] dark:bg-[#D6C5AA] dark:text-[#2B1910]'
-                    : 'border-[#E0D5C1] bg-[#F5F0E6] text-[#2B1910] hover:border-[#D6C5AA] dark:border-[#3F2A1E] dark:bg-[#21150F] dark:text-[#FFFFFF]'
+                    ? 'border-[#23150E] bg-[#23150E] text-[#FFFFFF] dark:border-[#E5DAC8] dark:bg-[#E5DAC8] dark:text-[#140C08]'
+                    : 'border-[#D4C4AC] bg-[#FFFFFF] text-[#23150E] hover:border-[#3A2115] dark:border-[#3A271C] dark:bg-[#1E130D] dark:text-[#FAF7F2]'
                 )}
               >
                 <p className="text-[11px] font-semibold truncate" title={cat.name[language]}>
@@ -452,9 +448,8 @@ export function AllReportsManager({
               {isAr ? 'أخرى' : 'Other'} ({categoryStats.otherCount})
             </button>
           )}
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4A2C1D] dark:text-[#D6C5AA] px-1">
-            <span className="h-2 w-2 rounded-full bg-[#D6C5AA] animate-pulse" aria-hidden="true" />
-            <span>{isAr ? 'تحديث فوري مباشر' : 'Live real-time list'}</span>
+          <span className="text-[11px] font-medium uppercase tracking-wide text-[#6E5242] dark:text-[#C0B099] px-1">
+            {isAr ? 'مباشر' : 'Live'}
           </span>
         </div>
 
@@ -798,14 +793,14 @@ export function AllReportsManager({
         {selectedReport && (
           <div className="space-y-4">
             {/* Modal Tabs: Details vs Live Chat Room */}
-            <div className="flex items-center gap-1 rounded-md bg-[#F5F0E6] dark:bg-[#1A100B] p-1 border border-[#E0D5C1] dark:border-[#3F2A1E]">
+            <div className="flex items-center gap-1 rounded-sm bg-[#F5F0E6] dark:bg-[#1A100B] p-1 border border-[#D4C4AC] dark:border-[#3F2A1E]">
               <button
                 type="button"
                 onClick={() => setModalTab('details')}
                 className={cn(
-                  'flex-1 rounded px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                  'flex-1 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
                   modalTab === 'details'
-                    ? 'bg-[#4A2C1D] text-[#FFFFFF] shadow-sm dark:bg-[#D6C5AA] dark:text-[#2B1910]'
+                    ? 'bg-[#4A2C1D] text-[#FFFFFF] dark:bg-[#D6C5AA] dark:text-[#2B1910]'
                     : 'text-[#4F3629] dark:text-[#D9CBB5]'
                 )}
               >
@@ -815,9 +810,9 @@ export function AllReportsManager({
                 type="button"
                 onClick={() => setModalTab('chat')}
                 className={cn(
-                  'flex-1 inline-flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                  'flex-1 inline-flex items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
                   modalTab === 'chat'
-                    ? 'bg-[#4A2C1D] text-[#FFFFFF] shadow-sm dark:bg-[#D6C5AA] dark:text-[#2B1910]'
+                    ? 'bg-[#4A2C1D] text-[#FFFFFF] dark:bg-[#D6C5AA] dark:text-[#2B1910]'
                     : 'text-[#4F3629] dark:text-[#D9CBB5]'
                 )}
               >

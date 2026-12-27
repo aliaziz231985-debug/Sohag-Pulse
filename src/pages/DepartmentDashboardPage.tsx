@@ -5,13 +5,13 @@ import {
   Camera,
   CheckCircle2,
   Clock,
+  FileText,
   Inbox,
   Layers,
   Link2,
   MessageSquare,
   Search,
   ShieldCheck,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import {
@@ -1184,31 +1184,31 @@ export function DepartmentDashboardPage({
         {selectedReport && (
           <div className="space-y-4">
             {/* Segmented Tab Switcher: Details vs Live Chat Room */}
-            <div className="flex items-center gap-1 rounded-md bg-[#F5F0E6] dark:bg-[#1A100B] p-1 border border-[#E0D5C1] dark:border-[#3F2A1E]">
+            <div className="flex items-center gap-1 rounded-sm bg-[#F5F0E6] dark:bg-[#1A100B] p-1 border border-[#D4C4AC] dark:border-[#3F2A1E]">
               <button
                 type="button"
                 onClick={() => setReportModalTab('details')}
                 className={cn(
-                  'flex-1 rounded px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                  'flex-1 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
                   reportModalTab === 'details'
-                    ? 'bg-[#FFFFFF] text-[#4A2C1D] shadow-sm dark:bg-[#2C1C14] dark:text-[#D6C5AA]'
-                    : 'text-[#4F3629] dark:text-[#D9CBB5]'
+                    ? 'border-[#3A2115] bg-[#FFFFFF] text-[#4A2C1D] dark:border-[#D6C5AA] dark:bg-[#2C1C14] dark:text-[#D6C5AA]'
+                    : 'border-transparent text-[#4F3629] dark:text-[#D9CBB5]'
                 )}
               >
-                {isAr ? 'تفاصيل البلاغ وتحديث الحالة' : 'Report Details & Status'}
+                {isAr ? 'التفاصيل وتحديث الحالة' : 'Details & Status'}
               </button>
               <button
                 type="button"
                 onClick={() => setReportModalTab('chat')}
                 className={cn(
-                  'flex-1 inline-flex items-center justify-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                  'flex-1 inline-flex items-center justify-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
                   reportModalTab === 'chat'
-                    ? 'bg-[#FFFFFF] text-[#4A2C1D] shadow-sm dark:bg-[#2C1C14] dark:text-[#D6C5AA]'
-                    : 'text-[#4F3629] dark:text-[#D9CBB5]'
+                    ? 'border-[#3A2115] bg-[#FFFFFF] text-[#4A2C1D] dark:border-[#D6C5AA] dark:bg-[#2C1C14] dark:text-[#D6C5AA]'
+                    : 'border-transparent text-[#4F3629] dark:text-[#D9CBB5]'
                 )}
               >
                 <MessageSquare className="h-3.5 w-3.5 text-[#4A2C1D] dark:text-[#D6C5AA]" aria-hidden="true" />
-                <span>{isAr ? 'غرفة المحادثة مع المواطن' : 'Chat Room with Citizen'}</span>
+                <span>{isAr ? 'المحادثة مع المواطن' : 'Citizen Chat'}</span>
               </button>
             </div>
 
@@ -1565,17 +1565,17 @@ export function DepartmentDashboardPage({
                       setIssueAiBusy(false);
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#D6C5AA] dark:border-[#6B482F] bg-[#FAF7F2] dark:bg-[#2C1C14] px-2.5 py-1 text-[11px] font-medium text-[#633D21] dark:text-[#D6C5AA] hover:bg-[#F5F0E6] dark:hover:bg-[#362319] cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-[#C2AE8E] dark:border-[#6B482F] bg-[#FAF7F2] dark:bg-[#2C1C14] px-2.5 py-1 text-[11px] font-medium text-[#3A2115] dark:text-[#D6C5AA] hover:border-[#3A2115] dark:hover:border-[#D6C5AA] cursor-pointer disabled:opacity-50"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <FileText className="h-3.5 w-3.5" />
                   <span>
                     {issueAiBusy
                       ? isAr
-                        ? 'جارٍ التلخيص...'
-                        : 'Summarizing...'
+                        ? 'جارٍ التلخيص'
+                        : 'Summarizing'
                       : isAr
-                        ? 'ملخص عربي/إنجليزي (استشاري)'
-                        : 'AR/EN Summary (Advisory)'}
+                        ? 'ملخص عربي/إنجليزي'
+                        : 'Bilingual Summary'}
                   </span>
                 </button>
               </div>

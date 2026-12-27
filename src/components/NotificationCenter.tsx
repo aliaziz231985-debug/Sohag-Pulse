@@ -164,7 +164,7 @@ export function NotificationCenter({ language, onDeepLink }: NotificationCenterP
       </button>
 
       {open && (
-        <div className="fixed sm:absolute end-3 sm:end-0 top-14 sm:top-11 z-50 w-[min(calc(100vw-1.5rem),380px)] rounded-lg border border-[#E0D5C1] dark:border-[#3F2A1E] bg-[#FFFFFF] dark:bg-[#21150F] text-[#2B1910] dark:text-[#FFFFFF] shadow-xl overflow-hidden animate-dropdown-in">
+        <div className="fixed sm:absolute end-3 sm:end-0 top-14 sm:top-11 z-50 w-[min(calc(100vw-1.5rem),380px)] rounded-sm border border-[#3A2115] dark:border-[#4D3426] bg-[#FFFFFF] dark:bg-[#1E130D] text-[#23150E] dark:text-[#FAF7F2] overflow-hidden animate-dropdown-in">
           <div className="flex items-center justify-between gap-2 border-b border-[#E8DFCF] dark:border-[#3F2A1E] bg-[#F5F0E6] dark:bg-[#1A100B] px-3.5 py-2.5">
             <span className="text-xs font-semibold text-[#4A2C1D] dark:text-[#FFFFFF]">
               {isAr ? 'الإشعارات' : 'Notifications'}

@@ -5,7 +5,7 @@ export function Skeleton({ className }: { className?: string }) {
     <div
       aria-hidden="true"
       className={cn(
-        'animate-pulse rounded-md bg-[#E8DFCF] dark:bg-[#2C1C14]',
+        'rounded-sm bg-[#E5DAC8] dark:bg-[#2C1C14]',
         className
       )}
     />
@@ -16,44 +16,41 @@ export function SkeletonTableRows({ rows = 4 }: { rows?: number }) {
   return (
     <div
       aria-busy="true"
-      className="rounded-lg border border-[#E5DAC8] dark:border-[#3A271C] bg-[#FAF7F2] dark:bg-[#1E130D] divide-y divide-[#E5DAC8] dark:divide-[#3A271C]"
+      className="rounded-sm border border-[#D4C4AC] dark:border-[#3A271C] bg-[#FFFFFF] dark:bg-[#1E130D] divide-y divide-[#E5DAC8] dark:divide-[#3A271C]"
     >
-      <div className="flex items-center gap-4 px-4 py-3 bg-[#F2ECE0] dark:bg-[#180F0A]">
+      <div className="flex items-center gap-4 px-4 py-3 bg-[#F7F2EA] dark:bg-[#180F0A]">
         <Skeleton className="h-3.5 w-20" />
         <Skeleton className="h-3.5 w-48 max-w-full" />
         <Skeleton className="h-3.5 w-24 ms-auto hidden sm:block" />
         <Skeleton className="h-3.5 w-20" />
       </div>
       {Array.from({ length: rows }).map((_, index) => (
-        <div key={index} className="flex items-center gap-4 px-4 py-4">
+        <div key={index} className="flex items-center gap-4 px-4 py-3.5">
           <Skeleton className="h-4 w-16 shrink-0" />
           <Skeleton className="h-4 w-56 max-w-full" />
           <Skeleton className="h-4 w-24 ms-auto hidden sm:block" />
-          <Skeleton className="h-5 w-20 rounded shrink-0" />
+          <Skeleton className="h-5 w-20 shrink-0" />
         </div>
       ))}
     </div>
   );
 }
 
-/**
- * Full-area route skeleton shown strictly while lazy-loaded route bundles resolve.
- */
 export function SkeletonPageShell() {
   return (
     <div
       aria-busy="true"
       className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-8 sm:py-10 space-y-6"
     >
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         <Skeleton className="h-7 w-52 max-w-[70%]" />
         <Skeleton className="h-4 w-80 max-w-full" />
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {Array.from({ length: 4 }).map((_, idx) => (
           <div
             key={idx}
-            className="rounded-lg border border-[#E5DAC8] dark:border-[#3A271C] bg-[#FAF7F2] dark:bg-[#1E130D] p-4 space-y-2.5"
+            className="rounded-sm border border-[#D4C4AC] dark:border-[#3A271C] bg-[#FFFFFF] dark:bg-[#1E130D] p-4 space-y-2"
           >
             <Skeleton className="h-3.5 w-24" />
             <Skeleton className="h-7 w-16" />
@@ -65,9 +62,6 @@ export function SkeletonPageShell() {
   );
 }
 
-/**
- * Bubble skeleton for private report chat threads while fetching messages.
- */
 export function SkeletonChatList({ count = 3 }: { count?: number }) {
   return (
     <div aria-busy="true" className="space-y-3 py-2">
@@ -84,7 +78,7 @@ export function SkeletonChatList({ count = 3 }: { count?: number }) {
             <Skeleton className="h-2.5 w-16" />
             <Skeleton
               className={cn(
-                'h-11 rounded-lg',
+                'h-10 rounded-sm',
                 alignEnd ? 'w-48 sm:w-56' : 'w-56 sm:w-64'
               )}
             />
@@ -95,9 +89,6 @@ export function SkeletonChatList({ count = 3 }: { count?: number }) {
   );
 }
 
-/**
- * Feed/timeline skeleton for public issue updates and report status history.
- */
 export function SkeletonFeedList({
   rows = 3,
   compact = false,
@@ -106,12 +97,12 @@ export function SkeletonFeedList({
   compact?: boolean;
 }) {
   return (
-    <div aria-busy="true" className="space-y-2.5">
+    <div aria-busy="true" className="space-y-2">
       {Array.from({ length: rows }).map((_, idx) => (
         <div
           key={idx}
           className={cn(
-            'rounded-md border border-[#E5DAC8] dark:border-[#3A271C] bg-[#FFFFFF] dark:bg-[#150D09] space-y-2',
+            'rounded-sm border border-[#D4C4AC] dark:border-[#3A271C] bg-[#FFFFFF] dark:bg-[#150D09] space-y-2',
             compact ? 'px-4 py-3' : 'p-3.5'
           )}
         >

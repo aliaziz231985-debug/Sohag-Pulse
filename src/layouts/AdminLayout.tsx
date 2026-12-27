@@ -132,7 +132,7 @@ export function AdminLayout({
       <div className="flex h-16 items-center justify-between border-b border-white/15 px-4 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <BrandMark className="h-6 w-6 shrink-0" />
-          <span className="text-sm font-bold truncate">{t.shells.admin.title}</span>
+          <span className="font-display text-sm font-bold truncate">{t.shells.admin.title}</span>
         </div>
         <button
           type="button"
@@ -216,11 +216,11 @@ export function AdminLayout({
 
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex bg-[#2B1910]/65 backdrop-blur-[2px] animate-fade-in"
+          className="fixed inset-0 z-50 lg:hidden flex bg-[#140C08]/75 animate-fade-in"
           onClick={() => setDrawerOpen(false)}
         >
           <aside
-            className="w-[272px] max-w-[85vw] h-full border-e border-[#3A2115] dark:border-[#5E3A28] shadow-xl animate-drawer-start"
+            className="w-[272px] max-w-[85vw] h-full border-e border-[#23150E] dark:border-[#4D3426] animate-drawer-start"
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebar()}

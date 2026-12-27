@@ -1,4 +1,3 @@
-import { CheckCircle2, Clock, FileText, Search, XCircle } from 'lucide-react';
 import type { IssueStatus } from '../../types';
 import { cn } from '../../utilities/cn';
 
@@ -8,44 +7,24 @@ interface StatusBadgeProps {
   className?: string;
 }
 
-const statusConfig: Record<
-  IssueStatus,
-  { colorClass: string; Icon: React.ComponentType<{ className?: string }> }
-> = {
-  submitted: {
-    colorClass: 'text-[#4A2C1D] dark:text-[#E5DAC8]',
-    Icon: FileText,
-  },
-  review: {
-    colorClass: 'text-[#7A4E2D] dark:text-[#E8C77B]',
-    Icon: Search,
-  },
-  in_progress: {
-    colorClass: 'text-[#6A4519] dark:text-[#F0CF97]',
-    Icon: Clock,
-  },
-  resolved: {
-    colorClass: 'text-[#156B3E] dark:text-[#6AD199]',
-    Icon: CheckCircle2,
-  },
-  rejected: {
-    colorClass: 'text-[#9A251B] dark:text-[#F59C95]',
-    Icon: XCircle,
-  },
+const statusConfig: Record<IssueStatus, string> = {
+  submitted: 'text-[#3A2115] border-[#C2AE8E] bg-[#FAF7F2] dark:text-[#E5DAC8] dark:border-[#4D3426] dark:bg-[#291B13]',
+  review: 'text-[#7A4E2D] border-[#C2AE8E] bg-[#FDF6E8] dark:text-[#E8C77B] dark:border-[#6B482F] dark:bg-[#2A2112]',
+  in_progress: 'text-[#6A4519] border-[#C2AE8E] bg-[#FEF3E6] dark:text-[#F0CF97] dark:border-[#6B482F] dark:bg-[#332210]',
+  resolved: 'text-[#156B3E] border-[#156B3E]/40 bg-[#EEF8F2] dark:text-[#6AD199] dark:border-[#156B3E]/50 dark:bg-[#10261A]',
+  rejected: 'text-[#9A251B] border-[#EABAB5] bg-[#FDEEEC] dark:text-[#F59C95] dark:border-[#6B2A26] dark:bg-[#2A1514]',
 };
 
 export function StatusBadge({ status, label, className }: StatusBadgeProps) {
-  const { colorClass, Icon } = statusConfig[status];
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0',
-        colorClass,
+        'inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap shrink-0',
+        statusConfig[status],
         className
       )}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{label}</span>
+      {label}
     </span>
   );
 }

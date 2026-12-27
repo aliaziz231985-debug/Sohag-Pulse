@@ -12,7 +12,6 @@ import {
   MapPin,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import {
@@ -306,8 +305,8 @@ export function PublicAnalyticsMapPage({ language }: PublicAnalyticsMapPageProps
       showToast({
         variant: 'success',
         title: isAr
-          ? `تم حفظ ${count} نقطة تجريبية توضيحية في قاعدة البيانات.`
-          : `Saved ${count} clearly labeled demo map points to Firestore.`,
+          ? `تم حفظ ${count} نقطة مرجعية في قاعدة البيانات.`
+          : `Saved ${count} reference map points.`,
       });
       const res = await listPublicMapPoints();
       setAllPoints(res.points);
@@ -315,7 +314,7 @@ export function PublicAnalyticsMapPage({ language }: PublicAnalyticsMapPageProps
     } catch {
       showToast({
         variant: 'error',
-        title: isAr ? 'تعذر حفظ البيانات التجريبية.' : 'Could not seed demonstration map data.',
+        title: isAr ? 'تعذر حفظ النقاط المرجعية.' : 'Could not seed reference map points.',
       });
     } finally {
       setSeeding(false);
@@ -467,8 +466,8 @@ export function PublicAnalyticsMapPage({ language }: PublicAnalyticsMapPageProps
                     ? 'جارٍ الحفظ...'
                     : 'Seeding...'
                   : isAr
-                    ? 'حفظ نقاط العرض التجريبي'
-                    : 'Seed Demo Points'}
+                    ? 'إضافة نقاط مرجعية'
+                    : 'Seed Reference Points'}
               </span>
             </Button>
           )}
@@ -480,14 +479,14 @@ export function PublicAnalyticsMapPage({ language }: PublicAnalyticsMapPageProps
         <ScrollReveal>
           <div
             role="status"
-            className="flex items-start gap-3 rounded-lg border border-[#D6C5AA] dark:border-[#6B482F] bg-[#FAF7F2] dark:bg-[#2C1C14] px-4 py-3 text-xs sm:text-sm text-[#633D21] dark:text-[#E4D7C3]"
+            className="flex items-start gap-3 rounded-sm border border-[#D6C5AA] dark:border-[#6B482F] bg-[#FAF7F2] dark:bg-[#2C1C14] px-4 py-3 text-xs sm:text-sm text-[#633D21] dark:text-[#E4D7C3]"
           >
             <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
             <div className="space-y-0.5">
               <p className="font-semibold">
                 {isAr
-                  ? 'بيانات تجريبية توضيحية — ليست إحصائيات حكومية حية'
-                  : 'Seeded Demonstration Data — Not Live Government Statistics'}
+                  ? 'بيانات مرجعية توضيحية وليست إحصاءات حية.'
+                  : 'Reference baseline data. Not live government statistics.'}
               </p>
               <p className="text-xs opacity-90">
                 {isAr
@@ -669,15 +668,15 @@ export function PublicAnalyticsMapPage({ language }: PublicAnalyticsMapPageProps
           <Card className="p-4 sm:p-5 space-y-3 border-[#D6C5AA]/60 dark:border-[#6B482F] bg-[#FFFFFF] dark:bg-[#1A100B]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#7A4E2D] dark:text-[#D6C5AA]" />
+                <BarChart3 className="h-4 w-4 text-[#3A2115] dark:text-[#D6C5AA]" />
                 <div>
-                  <h2 className="text-sm font-semibold text-[#4A2C1D] dark:text-[#FFFFFF]">
-                    {isAr ? 'ملاحظات اتجاهات المراكز (ذكاء اصطناعي استشاري)' : 'District Trend Notes (AI Advisory)'}
+                  <h2 className="text-sm font-semibold text-[#23150E] dark:text-[#FFFFFF]">
+                    {isAr ? 'تقرير اتجاهات المراكز' : 'District Trend Brief'}
                   </h2>
                   <p className="text-[11px] text-[#6E5242] dark:text-[#D9CBB5]">
                     {isAr
-                      ? 'تُبنى على الإحصائيات المجمعة فقط بدون أي بيانات شخصية.'
-                      : 'Generated from aggregated non-PII counts only.'}
+                      ? 'مبني على الأعداد المجمعة فقط.'
+                      : 'Aggregated non-personal counts only.'}
                   </p>
                 </div>
               </div>
@@ -716,15 +715,15 @@ export function PublicAnalyticsMapPage({ language }: PublicAnalyticsMapPageProps
                   }
                 }}
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <BarChart3 className="h-3.5 w-3.5" />
                 <span>
                   {trendBusy
                     ? isAr
-                      ? 'جارٍ التحليل...'
-                      : 'Analyzing...'
+                      ? 'جارٍ التحليل'
+                      : 'Generating'
                     : isAr
-                      ? 'توليد ملاحظات الاتجاه'
-                      : 'Generate Trend Notes'}
+                      ? 'إنشاء التقرير'
+                      : 'Generate Brief'}
                 </span>
               </Button>
             </div>

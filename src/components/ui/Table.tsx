@@ -27,19 +27,19 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        'w-full overflow-x-auto rounded-lg border border-[#E0D5C1] dark:border-[#3F2A1E] bg-[#F5F0E6] dark:bg-[#21150F]',
+        'w-full overflow-x-auto rounded-sm border border-[#C2AE8E] dark:border-[#3A271C] bg-[#FFFFFF] dark:bg-[#1E130D]',
         className
       )}
     >
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-[#E0D5C1] dark:border-[#3F2A1E] bg-[#4A2C1D] dark:bg-[#2E1A10]">
+          <tr className="border-b border-[#3A2115] dark:border-[#4D3426] bg-[#23150E] dark:bg-[#140C08]">
             {columns.map((col) => (
               <th
                 key={col.key}
                 scope="col"
                 className={cn(
-                  'px-4 py-3 text-xs font-semibold text-[#FFFFFF] whitespace-nowrap',
+                  'px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-[#FAF7F2] whitespace-nowrap',
                   col.align === 'end'
                     ? 'text-end'
                     : col.align === 'center'
@@ -53,7 +53,7 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#E6DCCB] dark:divide-[#3F2A1E]">
+        <tbody className="divide-y divide-[#E5DAC8] dark:divide-[#3A271C]">
           {rows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="px-4 py-10 text-center">
@@ -64,13 +64,13 @@ export function DataTable<T>({
             rows.map((row) => (
               <tr
                 key={rowKey(row)}
-                className="transition-colors duration-150 hover:bg-[#FAF7F2] dark:hover:bg-[#2C1C14]"
+                className="transition-colors duration-75 hover:bg-[#FAF7F2] dark:hover:bg-[#291B13]"
               >
                 {columns.map((col) => (
                   <td
                     key={col.key}
                     className={cn(
-                      'px-4 py-3.5 text-[#2B1910] dark:text-[#FFFFFF] align-middle',
+                      'px-3.5 py-3 text-[#23150E] dark:text-[#FAF7F2] align-middle',
                       col.align === 'end'
                         ? 'text-end tabular-nums'
                         : col.align === 'center'

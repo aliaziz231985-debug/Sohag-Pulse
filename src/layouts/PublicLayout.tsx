@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FlaskConical, LogOut, Menu, X } from 'lucide-react';
 import { BrandMark, Button } from '../components/ui';
+import { EmergencyHotlinesMenu } from '../components/EmergencyHotlinesMenu';
 import { GoogleGlyph } from '../components/GoogleGlyph';
 import { LanguageThemeControls } from '../components/LanguageThemeControls';
 import { SidebarMockAccounts } from '../components/SidebarMockAccounts';
@@ -99,10 +100,10 @@ export function PublicLayout({
               onNavigate('landing');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6C5AA] rounded-md"
+            className="inline-flex items-center gap-2 whitespace-nowrap min-w-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#D6C5AA] rounded-sm"
           >
             <BrandMark />
-            <span className="text-base sm:text-lg font-bold tracking-tight text-[#FFFFFF] truncate">
+            <span className="font-display text-base font-extrabold tracking-normal leading-snug text-[#FFFFFF] truncate">
               {t.brand.name}
             </span>
           </a>
@@ -110,7 +111,7 @@ export function PublicLayout({
           {/* Primary Nav Links */}
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#F5F0E6]"
+            className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-[#F5F0E6]"
           >
             {navLinks.map((link) => (
               <a
@@ -138,12 +139,13 @@ export function PublicLayout({
                 type="button"
                 onClick={() => setMockSidebarOpen(true)}
                 aria-label={language === 'ar' ? 'فتح قائمة الحسابات التجريبية' : 'Open Mock Accounts Sidebar'}
-                className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-[#E8C77B]/45 bg-[#2B1910]/45 px-2.5 py-1.5 text-xs font-semibold text-[#F5F0E6] hover:bg-white/15 transition-colors cursor-pointer"
+                className="hidden lg:inline-flex items-center gap-1.5 rounded-sm border border-[#E8C77B]/45 bg-[#2B1910] px-2.5 py-1.5 text-xs font-semibold text-[#F5F0E6] hover:bg-[#4A2C1D] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <FlaskConical className="h-3.5 w-3.5 text-[#E8C77B]" aria-hidden="true" />
-                <span>{language === 'ar' ? 'التجريبية (9)' : 'Mocks (9)'}</span>
+                <span>{language === 'ar' ? 'تجريبية' : 'Test Accounts'}</span>
               </button>
             )}
+            <EmergencyHotlinesMenu language={language} variant="header" />
             <LanguageThemeControls
               language={language}
               theme={theme}
@@ -178,7 +180,7 @@ export function PublicLayout({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-md text-[#FFFFFF] hover:bg-white/15 transition-colors cursor-pointer"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-sm text-[#FFFFFF] hover:bg-white/15 transition-colors cursor-pointer"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -189,11 +191,11 @@ export function PublicLayout({
         {mobileMenuOpen && (
           <>
             <div
-              className="fixed inset-0 top-16 z-30 md:hidden bg-[#2B1910]/50 backdrop-blur-[1px] animate-fade-in"
+              className="fixed inset-0 top-16 z-30 lg:hidden bg-[#140C08]/70 animate-fade-in"
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />
-            <div className="md:hidden relative z-40 border-t border-[#D6C5AA]/30 bg-[#3A2115] dark:bg-[#23130B] px-4 py-4 space-y-3 shadow-xl animate-drawer-down">
+            <div className="lg:hidden relative z-40 border-t border-[#D6C5AA]/30 bg-[#3A2115] dark:bg-[#23130B] px-4 py-4 space-y-3 animate-drawer-down">
             <nav className="flex flex-col space-y-1">
               {navLinks.map((link) => (
                 <a
@@ -269,18 +271,18 @@ export function PublicLayout({
       {/* Slide-out Mock Accounts Sidebar for Super Admins on Public / Onboarding Routes */}
       {canAccessMocks && mockSidebarOpen && (
         <div
-          className="fixed inset-0 z-50 flex bg-[#2B1910]/65 backdrop-blur-[2px] animate-fade-in"
+          className="fixed inset-0 z-50 flex bg-[#140C08]/75 animate-fade-in"
           onClick={() => setMockSidebarOpen(false)}
         >
           <aside
-            className="w-[280px] max-w-[85vw] h-full bg-[#4A2C1D] dark:bg-[#26160E] text-[#FFFFFF] border-e border-[#3A2115] dark:border-[#5E3A28] shadow-xl flex flex-col animate-drawer-start"
+            className="w-[280px] max-w-[85vw] h-full bg-[#3A2115] dark:bg-[#1E130D] text-[#FFFFFF] border-e border-[#23150E] dark:border-[#4D3426] flex flex-col animate-drawer-start"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex h-16 items-center justify-between border-b border-white/15 px-4 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <BrandMark className="h-6 w-6 shrink-0" />
                 <span className="text-sm font-bold truncate">
-                  {language === 'ar' ? 'الحسابات التجريبية (9)' : 'Mock Accounts (9)'}
+                  {language === 'ar' ? 'الحسابات التجريبية' : 'Test Accounts'}
                 </span>
               </div>
               <button
@@ -313,7 +315,7 @@ export function PublicLayout({
             <div className="md:col-span-5 space-y-3">
               <div className="inline-flex items-center gap-2.5">
                 <BrandMark />
-                <span className="text-lg font-bold text-[#4A2C1D] dark:text-[#FFFFFF]">
+                <span className="font-display text-lg font-extrabold text-[#4A2C1D] dark:text-[#FFFFFF]">
                   {t.brand.name}
                 </span>
               </div>
@@ -381,15 +383,6 @@ export function PublicLayout({
                     className="hover:text-[#4A2C1D] dark:hover:text-[#D6C5AA] transition-colors cursor-pointer"
                   >
                     {t.footer.adminConsole}
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('ui-kit')}
-                    className="hover:text-[#4A2C1D] dark:hover:text-[#D6C5AA] transition-colors cursor-pointer"
-                  >
-                    {t.footer.uiKit}
                   </button>
                 </li>
               </ul>

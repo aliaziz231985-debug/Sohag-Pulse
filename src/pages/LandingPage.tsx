@@ -175,19 +175,19 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
       >
         <div className="mb-8 sm:mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E5DAC8] dark:border-[#3A271C]">
           <div className="max-w-2xl space-y-3">
-            <h1 className="text-[clamp(1.85rem,3.6vw,3rem)] font-semibold leading-[1.12] text-[#23150E] dark:text-[#FAF7F2]">
+            <h1 className="text-[clamp(1.75rem,3.4vw,2.85rem)] font-bold leading-[1.22] text-[#23150E] dark:text-[#FAF7F2]">
               {t.map.title}
             </h1>
             <p className="text-sm sm:text-base text-[#543A2C] dark:text-[#DECFC0] leading-relaxed max-w-[62ch]">
               {t.map.description}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Button variant="primary" size="md" onClick={() => onReportClick()}>
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0 w-full lg:w-auto">
+            <Button variant="primary" size="md" onClick={() => onReportClick()} className="w-full sm:w-auto">
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{t.hero.primaryCta}</span>
             </Button>
-            <Button variant="outline" size="md" onClick={() => onNavigate('analytics-map')}>
+            <Button variant="outline" size="md" onClick={() => onNavigate('analytics-map')} className="w-full sm:w-auto">
               <span>
                 {language === 'ar'
                   ? 'الخريطة والتحليلات'
@@ -218,7 +218,7 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
             <div className="lg:col-span-5 flex flex-col justify-between gap-8">
               <div className="space-y-3">
-                <h2 className="text-2xl sm:text-3xl font-semibold text-[#23150E] dark:text-[#FAF7F2]">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#23150E] dark:text-[#FAF7F2]">
                   {t.howItWorks.title}
                 </h2>
                 <p className="text-sm sm:text-base text-[#543A2C] dark:text-[#DECFC0] leading-relaxed max-w-[52ch]">
@@ -226,7 +226,7 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
                 </p>
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-[#E5DAC8] dark:border-[#3A271C] aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[260px]">
+              <div className="overflow-hidden rounded-sm border border-[#C2AE8E] dark:border-[#3A271C] aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[260px]">
                 <ImageWithFallback
                   src={MEDIA_ASSETS.sohagCommunity}
                   alt={t.howItWorks.imageAlt}
@@ -265,7 +265,7 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
           <div className="lg:col-span-7 space-y-3">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-[#23150E] dark:text-[#FAF7F2]">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#23150E] dark:text-[#FAF7F2]">
               {t.categories.title}
             </h2>
             <p className="text-sm sm:text-base text-[#543A2C] dark:text-[#DECFC0] leading-relaxed max-w-[62ch]">
@@ -273,7 +273,7 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
             </p>
           </div>
           <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-xl border border-[#E5DAC8] dark:border-[#3A271C] h-36 sm:h-44">
+            <div className="overflow-hidden rounded-sm border border-[#C2AE8E] dark:border-[#3A271C] h-36 sm:h-44">
               <ImageWithFallback
                 src={MEDIA_ASSETS.sohagInfrastructure}
                 alt={t.categories.imageAlt}
@@ -283,7 +283,7 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-2 border-b border-[#E5DAC8] dark:border-[#3A271C]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-0 border-b border-[#E5DAC8] dark:border-[#3A271C]">
           {SAMPLE_CATEGORIES.map((category) => {
             const Icon = categoryIcons[category.id];
             const isHighlighted = activeCategory === category.id;
@@ -293,7 +293,7 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
                 type="button"
                 onClick={() => handleHighlightCategoryOnMap(category.id)}
                 className={cn(
-                  'group flex flex-col justify-between text-start border-t py-6 px-2 -mx-2 rounded-b-lg transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6C5AA]',
+                  'group flex flex-col justify-between text-start border-t py-5 sm:py-6 px-3 rounded-none transition-colors duration-100 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#3A2115]',
                   isHighlighted
                     ? 'border-[#3A2115] dark:border-[#D6C5AA] bg-[#F7F2EA] dark:bg-[#1E130D]'
                     : 'border-[#E5DAC8] dark:border-[#3A271C] hover:bg-[#FAF7F2] dark:hover:bg-[#1A100B]'
@@ -339,7 +339,7 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-12 sm:space-y-14">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div className="max-w-2xl space-y-2.5">
-              <h2 className="text-2xl sm:text-3xl font-semibold text-[#23150E] dark:text-[#FAF7F2]">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#23150E] dark:text-[#FAF7F2]">
                 {t.stats.title}
               </h2>
             </div>
@@ -349,13 +349,18 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
           </div>
 
           {/* Open architectural stat strip divided by quiet hairlines */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-[#DFD2BE] dark:border-[#3A271C] divide-y lg:divide-y-0 lg:divide-x rtl:lg:divide-x-reverse divide-[#DFD2BE] dark:divide-[#3A271C]">
-            {t.stats.items.map((item) => (
+          <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-[#DFD2BE] dark:border-[#3A271C]">
+            {t.stats.items.map((item, idx) => (
               <div
                 key={item.label}
-                className="py-7 px-3 sm:px-6 first:ps-0 last:pe-0 space-y-1.5"
+                className={cn(
+                  'py-6 px-3 sm:px-6 space-y-1.5 border-[#DFD2BE] dark:border-[#3A271C]',
+                  idx % 2 === 0 && 'border-e',
+                  idx < 2 && 'border-b lg:border-b-0',
+                  idx > 0 && 'lg:border-s'
+                )}
               >
-                <p className="text-3xl sm:text-4xl font-semibold tabular-nums tracking-tight text-[#3A2115] dark:text-[#D6C5AA]">
+                <p className="font-display text-2xl sm:text-4xl font-bold tabular-nums leading-snug text-[#3A2115] dark:text-[#D6C5AA]">
                   {'isPercent' in item && item.isPercent
                     ? formatPercent(item.value, language)
                     : formatNumber(item.value, language)}
@@ -384,7 +389,7 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
                 <div
                   role="tablist"
                   aria-label={t.stats.sampleTableTitle}
-                  className="flex flex-wrap items-center gap-1 rounded-lg bg-[#FFFFFF] dark:bg-[#140C08] p-1 border border-[#E5DAC8] dark:border-[#3A271C]"
+                  className="flex flex-nowrap sm:flex-wrap items-center gap-1 overflow-x-auto max-w-full rounded-sm bg-[#FFFFFF] dark:bg-[#140C08] p-1 border border-[#C2AE8E] dark:border-[#3A271C]"
                 >
                   {(['all', 'submitted', 'review', 'in_progress', 'resolved'] as const).map(
                     (status) => (
@@ -395,7 +400,7 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
                         aria-selected={tableStatusFilter === status}
                         onClick={() => setTableStatusFilter(status)}
                         className={cn(
-                          'rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer',
+                          'rounded-sm px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer',
                           tableStatusFilter === status
                             ? 'bg-[#3A2115] text-[#FFFFFF] dark:bg-[#D6C5AA] dark:text-[#23150E]'
                             : 'text-[#543A2C] dark:text-[#C9B7A2] hover:text-[#23150E] dark:hover:text-[#FAF7F2]'
@@ -435,12 +440,12 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
 
       {/* 5. Closing Action Band */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="rounded-xl bg-[#3A2115] dark:bg-[#24150E] px-6 py-10 sm:px-10 sm:py-12 text-[#FFFFFF] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="max-w-xl space-y-2.5">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-[#FFFFFF]">
+        <div className="rounded-sm border border-[#23150E] bg-[#23150E] dark:border-[#4D3426] dark:bg-[#1E130D] px-6 py-9 sm:px-9 sm:py-10 text-[#FFFFFF] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-xl space-y-2">
+            <h2 className="text-xl sm:text-2xl font-semibold text-[#FFFFFF]">
               {t.ctaBand.title}
             </h2>
-            <p className="text-sm sm:text-base text-[#EFE7DA] leading-relaxed">
+            <p className="text-sm text-[#E5DAC8] leading-relaxed">
               {t.ctaBand.description}
             </p>
           </div>
@@ -451,8 +456,8 @@ export function LandingPage({ language, onReportClick, onNavigate }: LandingPage
             <Button
               variant="outline"
               size="lg"
-              onClick={() => onNavigate('ui-kit')}
-              className="border-[#D6C5AA]/55 text-[#FFFFFF] hover:bg-white/12 hover:text-[#FFFFFF]"
+              onClick={() => onNavigate('analytics-map')}
+              className="border-[#D6C5AA]/60 text-[#FFFFFF] hover:bg-white/10 hover:text-[#FFFFFF]"
             >
               {t.ctaBand.secondaryAction}
             </Button>

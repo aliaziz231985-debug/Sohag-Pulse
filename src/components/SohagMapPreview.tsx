@@ -207,12 +207,12 @@ export function SohagMapPreview({
   return (
     <div className="space-y-6">
       {/* Interactive Category Filter Controls */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1 sm:mx-0 sm:px-0">
         <button
           type="button"
           onClick={() => onSelectCategory('all')}
           className={cn(
-            'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6C5AA]',
+            'rounded-sm border px-3 py-2 sm:py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6C5AA]',
             activeCategory === 'all'
               ? 'border-[#4A2C1D] bg-[#4A2C1D] text-[#FFFFFF] dark:border-[#D6C5AA] dark:bg-[#D6C5AA] dark:text-[#2B1910]'
               : 'border-[#E0D5C1] dark:border-[#3F2A1E] bg-[#F5F0E6] dark:bg-[#21150F] text-[#2B1910] dark:text-[#F5F0E6] hover:border-[#D6C5AA]'
@@ -226,7 +226,7 @@ export function SohagMapPreview({
             type="button"
             onClick={() => onSelectCategory(cat.id)}
             className={cn(
-              'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6C5AA]',
+              'rounded-sm border px-3 py-2 sm:py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6C5AA]',
               activeCategory === cat.id
                 ? 'border-[#4A2C1D] bg-[#4A2C1D] text-[#FFFFFF] dark:border-[#D6C5AA] dark:bg-[#D6C5AA] dark:text-[#2B1910]'
                 : 'border-[#E0D5C1] dark:border-[#3F2A1E] bg-[#F5F0E6] dark:bg-[#21150F] text-[#2B1910] dark:text-[#F5F0E6] hover:border-[#D6C5AA]'
@@ -240,16 +240,16 @@ export function SohagMapPreview({
       {/* Main Split: OpenStreetMap Sohag Map + Center Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <Card padding="none" className="lg:col-span-8 overflow-hidden flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E0D5C1] dark:border-[#3F2A1E] bg-[#4A2C1D] dark:bg-[#2E1A10] px-4 py-3 text-xs text-[#F5F0E6]">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-3.5 w-3.5 text-[#D6C5AA]" aria-hidden="true" />
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 border-b border-[#E0D5C1] dark:border-[#3F2A1E] bg-[#4A2C1D] dark:bg-[#2E1A10] px-3.5 sm:px-4 py-3 text-xs text-[#F5F0E6]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+              <MapPin className="h-3.5 w-3.5 text-[#D6C5AA] shrink-0" aria-hidden="true" />
               <span className="font-medium text-[#FFFFFF]">
                 {t.brand.governorate}
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{t.map.sampleNotice}</span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <span className="text-[#EDE5D6]">{t.map.sampleNotice}</span>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0">
               <span className="inline-flex items-center gap-1.5">
                 <svg className="h-4 w-3.5 shrink-0" viewBox="0 0 28 36" fill="none" aria-hidden="true">
                   <path
@@ -277,10 +277,10 @@ export function SohagMapPreview({
             </div>
           </div>
 
-          <div className="relative flex-1 bg-[#FFFFFF] dark:bg-[#150D09] min-h-[300px] sm:min-h-[420px] lg:min-h-[480px]">
+          <div className="relative flex-1 bg-[#FFFFFF] dark:bg-[#150D09] min-h-[280px] sm:min-h-[380px] lg:min-h-[480px]">
             <div
               ref={mapContainerRef}
-              className="h-[300px] sm:h-[420px] lg:h-full lg:min-h-[480px] w-full z-0"
+              className="h-[280px] sm:h-[380px] lg:h-full lg:min-h-[480px] w-full z-0"
               aria-label={t.map.title}
             />
           </div>
@@ -294,7 +294,7 @@ export function SohagMapPreview({
                 <p className="text-xs font-semibold text-[#4A2C1D] dark:text-[#D6C5AA]">
                   {isOverview ? t.map.kicker : t.map.selectedCenter}
                 </p>
-                <h3 className="mt-1 text-2xl font-bold text-[#4A2C1D] dark:text-[#FFFFFF]">
+                <h3 className="mt-1 text-xl sm:text-2xl font-bold leading-snug text-[#4A2C1D] dark:text-[#FFFFFF]">
                   {isOverview ? t.brand.governorate : selectedCenter.name[language]}
                 </h3>
               </div>
@@ -372,14 +372,14 @@ export function SohagMapPreview({
 
             {/* Quick Center Selector Pills for Keyboard/Mobile Convenience */}
             <div className="mt-5 pt-4 border-t border-[#E0D5C1] dark:border-[#3F2A1E]">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
                 {SOHAG_CENTERS.map((center) => (
                   <button
                     key={center.id}
                     type="button"
                     onClick={() => onSelectCenter(center.id)}
                     className={cn(
-                      'rounded px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer',
+                      'rounded-sm px-2.5 py-2 sm:py-1 text-xs font-medium transition-colors text-start sm:text-center whitespace-nowrap truncate cursor-pointer',
                       selectedCenterId === center.id
                         ? 'bg-[#4A2C1D] text-[#FFFFFF] dark:bg-[#D6C5AA] dark:text-[#2B1910]'
                         : 'text-[#4F3629] dark:text-[#EDE5D6] hover:bg-[#EDE5D6] dark:hover:bg-[#2C1C14]'

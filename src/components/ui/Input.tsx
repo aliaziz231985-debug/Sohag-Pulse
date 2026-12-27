@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../../utilities/cn';
 
 const controlBase =
-  'w-full rounded-lg border bg-[#FFFFFF] dark:bg-[#1A100B] text-sm text-[#23150E] dark:text-[#FAF7F2] placeholder:text-[#8A6E5C] dark:placeholder:text-[#9A806E] transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-[#D6C5AA]/55 focus:border-[#4A2C1D] dark:focus:border-[#D6C5AA] disabled:opacity-60 disabled:cursor-not-allowed';
+  'w-full rounded-sm border bg-[#FFFFFF] dark:bg-[#1A100B] text-sm text-[#23150E] dark:text-[#FAF7F2] placeholder:text-[#8A6E5C] dark:placeholder:text-[#9A806E] transition-colors duration-100 focus:outline-none focus:ring-1 focus:ring-[#3A2115] focus:border-[#3A2115] dark:focus:ring-[#D6C5AA] dark:focus:border-[#D6C5AA] disabled:opacity-55 disabled:cursor-not-allowed';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -16,11 +16,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputId = id ?? generatedId;
 
     return (
-      <div className="w-full space-y-1.5">
+      <div className="w-full space-y-1">
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold text-[#2B1910] dark:text-[#F5F0E6]"
+            className="block text-xs font-semibold text-[#23150E] dark:text-[#F5F0E6]"
           >
             {label}
           </label>
@@ -31,16 +31,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           aria-invalid={Boolean(error)}
           className={cn(
             controlBase,
-            'h-10 px-3.5',
+            'h-9 px-3',
             error
-              ? 'border-[#B42318] dark:border-[#F04438]'
-              : 'border-[#D3C4AC] dark:border-[#4D3426]',
+              ? 'border-[#9A251B] dark:border-[#F04438]'
+              : 'border-[#C2AE8E] dark:border-[#4D3426]',
             className
           )}
           {...props}
         />
         {error ? (
-          <p className="text-xs text-[#B42318] dark:text-[#FDA29B]">{error}</p>
+          <p className="text-xs text-[#9A251B] dark:text-[#FDA29B]">{error}</p>
         ) : hint ? (
           <p className="text-xs text-[#6E5242] dark:text-[#C0B099]">{hint}</p>
         ) : null}
@@ -62,11 +62,11 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     const fieldId = id ?? generatedId;
 
     return (
-      <div className="w-full space-y-1.5">
+      <div className="w-full space-y-1">
         {label && (
           <label
             htmlFor={fieldId}
-            className="block text-xs font-semibold text-[#2B1910] dark:text-[#F5F0E6]"
+            className="block text-xs font-semibold text-[#23150E] dark:text-[#F5F0E6]"
           >
             {label}
           </label>
@@ -78,16 +78,16 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-invalid={Boolean(error)}
           className={cn(
             controlBase,
-            'px-3.5 py-2.5 resize-y',
+            'px-3 py-2 resize-y',
             error
-              ? 'border-[#B42318] dark:border-[#F04438]'
-              : 'border-[#D3C4AC] dark:border-[#4D3426]',
+              ? 'border-[#9A251B] dark:border-[#F04438]'
+              : 'border-[#C2AE8E] dark:border-[#4D3426]',
             className
           )}
           {...props}
         />
         {error ? (
-          <p className="text-xs text-[#B42318] dark:text-[#FDA29B]">{error}</p>
+          <p className="text-xs text-[#9A251B] dark:text-[#FDA29B]">{error}</p>
         ) : hint ? (
           <p className="text-xs text-[#6E5242] dark:text-[#C0B099]">{hint}</p>
         ) : null}
@@ -115,11 +115,11 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     const selectId = id ?? generatedId;
 
     return (
-      <div className="w-full space-y-1.5">
+      <div className="w-full space-y-1">
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-xs font-semibold text-[#2B1910] dark:text-[#F5F0E6]"
+            className="block text-xs font-semibold text-[#23150E] dark:text-[#F5F0E6]"
           >
             {label}
           </label>
@@ -130,10 +130,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           aria-invalid={Boolean(error)}
           className={cn(
             controlBase,
-            'h-10 px-3 cursor-pointer',
+            'h-9 px-2.5 cursor-pointer',
             error
-              ? 'border-[#B42318] dark:border-[#F04438]'
-              : 'border-[#D3C4AC] dark:border-[#4D3426]',
+              ? 'border-[#9A251B] dark:border-[#F04438]'
+              : 'border-[#C2AE8E] dark:border-[#4D3426]',
             className
           )}
           {...props}
@@ -145,7 +145,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           ))}
         </select>
         {error ? (
-          <p className="text-xs text-[#B42318] dark:text-[#FDA29B]">{error}</p>
+          <p className="text-xs text-[#9A251B] dark:text-[#FDA29B]">{error}</p>
         ) : hint ? (
           <p className="text-xs text-[#6E5242] dark:text-[#C0B099]">{hint}</p>
         ) : null}

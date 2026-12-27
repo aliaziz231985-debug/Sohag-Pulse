@@ -43,8 +43,8 @@ export function AccountStatusPage({ mode, language, onNavigate }: AccountStatusP
           variant: 'success',
           title:
             language === 'ar'
-              ? 'تم قبول الطلب التجريبي! جارٍ فتح لوحة المسؤول.'
-              : 'Demo request approved! Opening Official Department dashboard.',
+              ? 'تم قبول الطلب. جارٍ فتح لوحة الجهة.'
+              : 'Request approved. Opening department dashboard.',
         });
         onNavigate('department');
       } else if (activeRequest?.status === 'rejected') {
@@ -52,8 +52,8 @@ export function AccountStatusPage({ mode, language, onNavigate }: AccountStatusP
           variant: 'warning',
           title:
             language === 'ar'
-              ? 'تم رفض الطلب التجريبي من الإدارة العليا.'
-              : 'Demo request was rejected by Super Admin.',
+              ? 'تم رفض الطلب من الإدارة العليا.'
+              : 'Request rejected by Super Admin.',
         });
       } else {
         showToast({

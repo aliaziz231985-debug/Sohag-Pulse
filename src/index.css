@@ -1,8 +1,6 @@
 /*
- * Sohag Pulse Design Tokens
- * Design direction guided by the attached frontend-design skill (Apache-2.0).
- * Palette: Snow White (#FFFFFF), Soft Vanilla Latte (#F7F2EA / #D6C5AA),
- * Deep Chocolate Brown (#4A2C1D / #3A2115 / #26160E).
+ * Sohag Pulse — Institutional Civic Ledger Design System
+ * Sharp geometry, high-contrast 1px rules, matte architectural surfaces.
  */
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
@@ -26,9 +24,11 @@
   --color-canvas-dark: #140C08;
   --color-surface-dark: #1E130D;
 
-  --font-en: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-ar: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display-en: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display-ar: "Reem Kufi", "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-en: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-ar: "Alexandria", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
@@ -51,7 +51,8 @@
     overflow-x: hidden;
     background-color: #FFFFFF;
     color: #23150E;
-    line-height: 1.55;
+    line-height: 1.58;
+    overflow-wrap: break-word;
   }
 
   html.dark body {
@@ -59,20 +60,81 @@
     color: #FAF7F2;
   }
 
-  h1, h2, h3 {
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display-en);
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+    font-optical-sizing: auto;
+  }
+
+  h1 {
+    font-weight: 800;
+    line-height: 1.22;
+  }
+
+  h2 {
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  h3 {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  h4 {
+    font-family: var(--font-en);
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
   }
 
   html[dir="rtl"] h1,
   html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] .font-display {
+    font-family: var(--font-display-ar);
+    letter-spacing: 0;
+  }
+
+  html[dir="rtl"] h1 {
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  html[dir="rtl"] h2,
   html[dir="rtl"] h3 {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  html[dir="rtl"] h4 {
+    font-family: var(--font-ar);
+    letter-spacing: 0;
+    line-height: 1.42;
+  }
+
+  html.dark h1,
+  html.dark h2,
+  html.dark h3,
+  html.dark .font-display {
+    letter-spacing: -0.005em;
+  }
+
+  html.dark[dir="rtl"] h1,
+  html.dark[dir="rtl"] h2,
+  html.dark[dir="rtl"] h3,
+  html.dark[dir="rtl"] .font-display {
     letter-spacing: 0;
   }
 
   :focus-visible {
-    outline: 2px solid #D6C5AA;
+    outline: 2px solid #3A2115;
     outline-offset: 2px;
+  }
+
+  html.dark :focus-visible {
+    outline-color: #D6C5AA;
   }
 }
 
@@ -83,36 +145,6 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-toast-in {
-  animation: toast-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.animate-page-enter {
-  animation: page-enter 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes section-enter {
-  from {
-    opacity: 0;
     transform: translateY(6px);
   }
   to {
@@ -121,8 +153,34 @@
   }
 }
 
+.animate-toast-in {
+  animation: toast-in 120ms ease-out forwards;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 140ms ease-out;
+}
+
+@keyframes section-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .animate-section-enter {
-  animation: section-enter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: section-enter 120ms ease-out;
 }
 
 @keyframes fade-in {
@@ -135,24 +193,13 @@
 }
 
 .animate-fade-in {
-  animation: fade-in 160ms ease-out;
+  animation: fade-in 120ms ease-out;
 }
 
-@keyframes modal-sheet-in {
+@keyframes modal-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes modal-scale-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -161,19 +208,13 @@
 }
 
 .animate-modal-in {
-  animation: modal-sheet-in 210ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (min-width: 640px) {
-  .animate-modal-in {
-    animation: modal-scale-in 190ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
+  animation: modal-in 120ms ease-out;
 }
 
 @keyframes drawer-down {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-4px);
   }
   to {
     opacity: 1;
@@ -182,52 +223,157 @@
 }
 
 .animate-drawer-down {
-  animation: drawer-down 190ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: drawer-down 120ms ease-out;
 }
 
 @keyframes drawer-start-ltr {
   from {
-    opacity: 0.6;
     transform: translateX(-100%);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 
 @keyframes drawer-start-rtl {
   from {
-    opacity: 0.6;
     transform: translateX(100%);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 
 .animate-drawer-start {
-  animation: drawer-start-ltr 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: drawer-start-ltr 160ms ease-out;
 }
 
 html[dir="rtl"] .animate-drawer-start {
-  animation: drawer-start-rtl 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: drawer-start-rtl 160ms ease-out;
 }
 
 @keyframes dropdown-in {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
 .animate-dropdown-in {
-  animation: dropdown-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: dropdown-in 100ms ease-out;
+}
+
+/* Apple iOS 26-inspired Liquid Glass Navigation Rail & Chromatic Refractive Lens */
+.ios-liquid-rail {
+  background: linear-gradient(
+    180deg,
+    rgba(42, 34, 30, 0.72) 0%,
+    rgba(24, 19, 16, 0.78) 100%
+  );
+  backdrop-filter: blur(26px) saturate(1.9);
+  -webkit-backdrop-filter: blur(26px) saturate(1.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 1px 0 1px rgba(255, 255, 255, 0.08),
+    inset -1px 0 1px rgba(255, 255, 255, 0.08),
+    0 14px 36px rgba(8, 5, 3, 0.42),
+    0 2px 8px rgba(8, 5, 3, 0.28);
+}
+
+html.dark .ios-liquid-rail {
+  background: linear-gradient(
+    180deg,
+    rgba(32, 27, 24, 0.66) 0%,
+    rgba(16, 13, 11, 0.74) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.ios-liquid-lens {
+  background: radial-gradient(
+    120% 95% at 50% 6%,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 44%,
+    rgba(20, 16, 14, 0.06) 76%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  backdrop-filter: blur(10px) saturate(2.15) brightness(1.16) contrast(1.06);
+  -webkit-backdrop-filter: blur(10px) saturate(2.15) brightness(1.16) contrast(1.06);
+  box-shadow:
+    0 0 0 0.75px rgba(255, 255, 255, 0.36),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.48),
+    inset 2.5px 0 3.5px rgba(64, 196, 255, 0.5),
+    inset 5px 0 7px rgba(96, 132, 255, 0.22),
+    inset -2.5px 0 3.5px rgba(105, 255, 196, 0.42),
+    inset -5px 0 7px rgba(255, 200, 110, 0.24),
+    0 6px 18px rgba(0, 0, 0, 0.42);
+}
+
+.ios-liquid-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 180deg at 50% 50%,
+    rgba(64, 196, 255, 0.28) 0deg,
+    rgba(255, 255, 255, 0.45) 45deg,
+    rgba(255, 210, 125, 0.22) 95deg,
+    rgba(96, 255, 192, 0.28) 140deg,
+    rgba(255, 255, 255, 0.5) 185deg,
+    rgba(110, 152, 255, 0.24) 240deg,
+    rgba(64, 196, 255, 0.28) 360deg
+  );
+  padding: 1.25px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.9;
+}
+
+.ios-liquid-lens::after {
+  content: "";
+  position: absolute;
+  inset-inline: 16%;
+  top: 2px;
+  height: 36%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+@keyframes ios-lens-stretch {
+  0% {
+    scale: 1 1;
+  }
+  42% {
+    scale: 1.12 0.9;
+  }
+  75% {
+    scale: 0.98 1.04;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+.animate-ios-lens {
+  animation: ios-lens-stretch 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -241,28 +387,28 @@ html[dir="rtl"] .animate-drawer-start {
   }
 }
 
-/* Sohag Pulse White, Beige & Chocolate Brown MarkerCluster theme */
+/* Sharp Leaflet cluster & tooltip styling */
 .marker-cluster-small {
-  background-color: rgba(214, 197, 170, 0.45);
+  background-color: rgba(214, 197, 170, 0.55);
 }
 .marker-cluster-small div {
   background-color: #D6C5AA;
-  color: #2B1910;
+  color: #23150E;
   font-weight: 700;
 }
 .marker-cluster-medium {
-  background-color: rgba(74, 44, 29, 0.32);
+  background-color: rgba(58, 33, 21, 0.42);
 }
 .marker-cluster-medium div {
-  background-color: #4A2C1D;
+  background-color: #3A2115;
   color: #FFFFFF;
   font-weight: 700;
 }
 .marker-cluster-large {
-  background-color: rgba(180, 35, 24, 0.28);
+  background-color: rgba(154, 37, 27, 0.36);
 }
 .marker-cluster-large div {
-  background-color: #B42318;
+  background-color: #9A251B;
   color: #FFFFFF;
   font-weight: 700;
 }
@@ -272,23 +418,22 @@ html[dir="rtl"] .animate-drawer-start {
 
 .leaflet-tooltip.sohag-abydos-tooltip {
   background-color: #FFFFFF;
-  color: #2B1910;
-  border: 1px solid #E0D5C1;
-  border-radius: 6px;
-  padding: 4px 8px;
+  color: #23150E;
+  border: 1px solid #3A2115;
+  border-radius: 2px;
+  padding: 3px 7px;
   font-size: 11px;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(43, 25, 16, 0.16);
+  box-shadow: none;
 }
 .leaflet-tooltip-top.sohag-abydos-tooltip::before {
-  border-top-color: #E0D5C1;
+  border-top-color: #3A2115;
 }
 .leaflet-tooltip.sohag-abydos-tooltip-active {
-  background-color: #4A2C1D;
+  background-color: #3A2115;
   color: #FFFFFF;
-  border-color: #D6C5AA;
+  border-color: #23150E;
 }
 .leaflet-tooltip-top.sohag-abydos-tooltip-active::before {
-  border-top-color: #D6C5AA;
+  border-top-color: #23150E;
 }
-

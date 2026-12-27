@@ -46,7 +46,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#2B1910]/65 backdrop-blur-[2px] animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#140C08]/75 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -54,42 +54,38 @@ export function Modal({
     >
       <div
         className={cn(
-          'w-full max-h-[92dvh] sm:max-h-[88dvh] flex flex-col rounded-t-2xl sm:rounded-lg border border-[#E0D5C1] dark:border-[#4D3426] bg-[#FFFFFF] dark:bg-[#21150F] shadow-xl overflow-hidden animate-modal-in',
+          'w-full max-h-[92dvh] sm:max-h-[88dvh] flex flex-col rounded-sm border border-[#3A2115] dark:border-[#5E3A28] bg-[#FFFFFF] dark:bg-[#1E130D] overflow-hidden animate-modal-in',
           widthMap[maxWidth]
         )}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="shrink-0 border-b border-[#E8DFCF] dark:border-[#3F2A1E] bg-[#4A2C1D] dark:bg-[#2E1A10] px-4 sm:px-6 pt-2.5 sm:pt-4 pb-3.5 sm:pb-4">
-          <div className="sm:hidden mx-auto mb-2 h-1 w-10 rounded-full bg-white/30" aria-hidden="true" />
-          <div className="flex items-start justify-between gap-3 sm:gap-4">
+        <div className="shrink-0 border-b border-[#3A2115] dark:border-[#4D3426] bg-[#23150E] dark:bg-[#140C08] px-4 sm:px-5 py-3.5">
+          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3
-                id={titleId}
-                className="text-base font-semibold text-[#FFFFFF]"
-              >
+              <h3 id={titleId} className="text-sm font-semibold text-[#FFFFFF]">
                 {title}
               </h3>
               {description && (
-                <p className="mt-1 text-xs sm:text-sm text-[#F5F0E6]">{description}</p>
+                <p className="mt-1 text-xs text-[#E5DAC8]">{description}</p>
               )}
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close modal"
-              className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-md text-[#F5F0E6] hover:bg-white/15 hover:text-white transition-colors shrink-0 cursor-pointer"
+              aria-label="Close"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-sm text-[#E5DAC8] hover:bg-white/10 hover:text-white transition-colors shrink-0 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 sm:py-5 text-sm text-[#2B1910] dark:text-[#FFFFFF]">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 text-sm text-[#23150E] dark:text-[#FAF7F2]">
           {children}
         </div>
 
         {footer && (
-          <div className="shrink-0 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E8DFCF] dark:border-[#3F2A1E] bg-[#F5F0E6] dark:bg-[#1A100B] px-4 sm:px-6 py-3 sm:py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+          <div className="shrink-0 flex flex-wrap items-center justify-end gap-2 border-t border-[#D4C4AC] dark:border-[#3A271C] bg-[#FAF7F2] dark:bg-[#140C08] px-4 sm:px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {footer}
           </div>
         )}

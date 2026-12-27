@@ -131,8 +131,8 @@ export function OfficialRequestPage({ language, onNavigate }: OfficialRequestPag
         variant: 'info',
         title: t.auth.officialRequestSubmittedTitle,
         description: isAr
-          ? 'تم إرسال الطلب التجريبي في الذاكرة فقط — يمكنك مراجعته من لوحة الإدارة العليا.'
-          : 'Demo request saved in sandbox memory — you can review and approve/deny it from the Super Admin Console.',
+          ? 'حُفظ الطلب محلياً للمراجعة من لوحة الإدارة العليا.'
+          : 'Request saved locally for review in the Admin Console.',
       });
       onNavigate('pending-approval');
       return;

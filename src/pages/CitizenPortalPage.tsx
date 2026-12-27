@@ -18,7 +18,7 @@ import {
   MapPin,
   Route,
   Search,
-  Sparkles,
+  Tag,
   Trash2,
   XCircle,
 } from 'lucide-react';
@@ -918,17 +918,17 @@ export function CitizenPortalPage({
                       setSuggestingCat(false);
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#D6C5AA]/60 dark:border-[#6B482F] bg-[#FAF7F2] dark:bg-[#2C1C14] px-2.5 py-1 text-[11px] font-medium text-[#633D21] dark:text-[#D6C5AA] hover:bg-[#F5F0E6] dark:hover:bg-[#362319] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-[#C2AE8E] dark:border-[#6B482F] bg-[#FAF7F2] dark:bg-[#2C1C14] px-2.5 py-1 text-[11px] font-medium text-[#3A2115] dark:text-[#D6C5AA] hover:border-[#3A2115] dark:hover:border-[#D6C5AA] transition-colors disabled:opacity-50 cursor-pointer"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Tag className="h-3.5 w-3.5" />
                   <span>
                     {suggestingCat
                       ? isAr
-                        ? 'جارٍ التحليل...'
-                        : 'Analyzing...'
+                        ? 'جارٍ التحليل'
+                        : 'Checking'
                       : isAr
-                        ? 'اقتراح فئة (استشاري)'
-                        : 'Suggest Category (Advisory)'}
+                        ? 'اقتراح التصنيف'
+                        : 'Suggest Category'}
                   </span>
                 </button>
               </div>
@@ -938,18 +938,18 @@ export function CitizenPortalPage({
               )}
 
               {catSuggestion && (
-                <div className="rounded-md border border-[#D6C5AA] bg-[#FAF7F2] dark:bg-[#2C1C14] px-3.5 py-3 text-xs space-y-2">
+                <div className="rounded-sm border border-[#C2AE8E] dark:border-[#4D3426] bg-[#FAF7F2] dark:bg-[#2C1C14] px-3 py-2.5 text-xs space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#4A2C1D] dark:text-[#D6C5AA]">
-                      <Sparkles className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#23150E] dark:text-[#D6C5AA]">
+                      <Tag className="h-3.5 w-3.5" />
                       <span>
-                        {isAr ? 'اقتراح استشاري:' : 'Advisory suggestion:'}{' '}
+                        {isAr ? 'التصنيف المقترح:' : 'Suggested:'}{' '}
                         {SAMPLE_CATEGORIES.find((c) => c.id === catSuggestion.suggestedCategory)
                           ?.name[language] ?? catSuggestion.suggestedCategory}
                       </span>
                     </span>
                     <span className="text-[10px] text-[#6E5242] dark:text-[#D9CBB5]">
-                      {isAr ? 'اختيارك هو المعتمد دائماً' : 'Your choice always applies'}
+                      {isAr ? 'اختيارك هو المعتمد' : 'Optional'}
                     </span>
                   </div>
                   <p className="text-[#2B1910] dark:text-[#FFFFFF] leading-snug">
